@@ -1,22 +1,26 @@
 # Rencana: Isolasi Kredensial DB Antar-Tenant (Staging)
 
-Status: **IN PROGRESS — langkah 1–2 selesai; langkah 3 ditunda atas keputusan user
-(2026-11-28)**. Menunggu persetujuan per-aksi (§3) untuk melanjutkan.
-Lingkup: tenant staging `ikndev` (ns `client`) & `ikndemo` (ns `ikndemo`) pada
-Cloud SQL `staging-postgresql` (10.59.128.3).
+Status: **SELESAI untuk tenant ikndev/ikndemo (langkah 1–7 + 6b). Langkah 8 (rotasi
+superuser) DITUNDA — blast radius lintas-service (lihat §8).**
 
-## Progress (2026-11-28)
+## Progress (2026-11-29)
 
 | # | Status | Catatan |
 | :-- | :-- | :-- |
 | 1 | ✅ | Backup on-demand sukses |
-| 2 | ✅ | `ikndev_rw` & `ikndemo_rw` dibuat (password sesuai kebijakan Cloud SQL: lower+upper+digit+non-alnum; `_` lolos, gunakan `_` — charset `!@#$%^&*` via `openssl base64` bisa kosong). Password acak disimpan ke K8s Secret `db-user-ikndev` (ns `client`) & `db-user-ikndemo` (ns `ikndemo`); verified login langsung: `ikndev_rw@backend_db`, `ikndemo_rw@ikndemo_backend` |
-| 3 | ⏸️ | **Ditunda user 2026-11-28.** Draft SQL GRANT/REVOKE tersedia di §7 |
-| 4–8 | ⏳ | Belum |
-| 9 | ⏳ | Belum |
+| 2 | ✅ | `ikndev_rw` & `ikndemo_rw` dibuat (password sesuai kebijakan Cloud SQL; gunakan `_` utk non-alnum — charset `!@#$%^&*` via openssl base64 bisa kosong). Password acak di K8s Secret `db-user-ikndev` (ns `client`) & `db-user-ikndemo` (ns `ikndemo`); verified login `ikndev_rw@backend_db`, `ikndemo_rw@ikndemo_backend` |
+| 3 | ✅ | Grant (CONNECT/TEMP + USAGE/CREATE schema public + ALL tables/sequences/functions + default privileges) + REVOKE CONNECT dari role (tidak efektif utk CONNECT — lihat catatan verifikasi §7) |
+| 4 | ✅ | Isolasi data terverifikasi: SELECT di DB sendiri OK; SELECT tabel di DB tenant lain = `permission denied`. User memilih **opsi A** (cukup isolasi data; CONNECT lintas-DB default PG tetap terbuka — keputusan eksplisit user 2026-11-29) |
+| 5 | ✅ | pgbouncer switch: ConfigMap jadi template `__DB_PASSWORD__`, Deployment + initContainer `render-pgbouncer-ini` (busybox, sed dari Secret `db-user-*`) — pgbouncer connect upstream sebagai `ikndev_rw`/`ikndemo_rw` (verified `current_user`). Password postgres tidak lagi di ConfigMap/repo |
+| 6 | ✅ | `BACKEND_DB_URL` live di-patch ke per-tenant user (repo ikndemo pakai placeholder, §5) |
+| 6b | ✅ | **Temuan saat verifikasi**: `MIGRATION_DB_URL` & `REPORT_DIRECT_DB_URL` ada di **ConfigMap** (bukan secret) memakai `postgres` superuser + DSN berisi password postgres plaintext di repo → dipindah ke Secret `db-user-*/direct_dsn` (env override di deployment); key dihapus dari configmap repo+live. Memperbaiki kelalaian enumerasi awal (hanya cek secret) — §8 |
+| 7 | ✅ | Verifikasi: migrasi startup sukses sebagai tenant user (`using separate connection... migrations completed successfully`); koneksi `postgres` dari pod tenant = 0; pods Running |
+| 8 | ⏸️ | **DITUNDA** — lihat §8 |
+| 9 | ⏳ | Dokumen ini + commit (pushed menunggu konfirmasi) |
 
-Juga: user uji `_pwdtest_rw` / `_symu_rw` (diagnosa kebijakan) sudah dihapus dengan
-izin eksplisit user (§2).
+Juga: user uji `_pwdtest_rw` / `_symu_rw` dihapus dengan izin eksplisit user (§2).
+⚠️ Password postgres pernah terekspos plaintext di chat sesi ini (2×) → rotasi superuser
+tetap direkomendasikan (langkah 8).
 
 ## 1. Temuan (diverifikasi live 2026-11-28, read-only)
 
@@ -135,5 +139,41 @@ REVOKE CONNECT ON DATABASE audit_db, backend_db, connector_summary,
   superadmin_reports FROM ikndemo_rw;
 ```
 
-Verifikasi pasca-grant (read-only): login tiap user → `SELECT count(*)` di DB
-sendiri OK; koneksi ke DB lain ditolak (`permission denied for database`).
+## 8. Langkah 8 (rotasi password `postgres`) — DITUNDA dengan data blast radius
+
+Enumerasi live (2026-11-29) pemakaian `postgres` di `staging-postgresql`
+(10.59.128.3) — **masih banyak service di luar tenant yang login superuser**:
+
+| client_addr | DB | Kemungkinan sumber |
+| :-- | :-- | :-- |
+| `34.2.153.31` (7 sesi) | backend_db, pga | workstation dev **DBeaver** |
+| `10.248.0.52` (6) | audit_db | audit-engine (core ns) |
+| `10.248.0.101` (6) | gamelist | gamelist-engine |
+| `10.248.1.22` (6) | spinwheel | spinwheel-engine |
+| `10.248.0.76` (3) | pga | service pga |
+| `10.248.0.62` (1) | domain_management | domain-management |
+| `10.248.0.34` (1) | connector_summary | connector-summary |
+| `10.248.0.83` (1) | ikn_shared_db | ikn-shared consumer |
+
+**Konsekuensi**: rotasi password `postgres` akan memutus SEMUA sesi di atas sampai
+masing-masing service dimigrasi ke user per-service. Bukan operasi tenant-satu —
+**butuh koordinasi tim** (§7). Rekomendasi: mulai sebagai proyek migrasi bertahap
+(per service: audit-engine, gamelist, spinwheel, pga, domain-management,
+connector-summary, ikn-shared) dengan pola yang sama seperti tenant (Secret + user
+spesifik + GRANT terbatas), lalu rotasi di akhir. Untuk sementara tenant sudah aman
+karena runtime tenant sama sekali tidak lagi memakai `postgres`.
+
+Verifikasi pasca-grant (read-only) 2026-11-28:
+- ✅ Isolasi DATA efektif: `ikndemo_rw` SELECT tabel di `backend_db` → `permission denied
+  for table`; `ikndev_rw` SELECT tabel di `ikndemo_backend` → ditolak. `has_table_privilege`
+  di DB sendiri `t`, di DB lain `f`.
+- ⚠️ Isolasi KONEKSI (CONNECT) **tidak tercapai** lewat `REVOKE ... FROM <role>` saja:
+  `CONNECT` di-grant default ke `PUBLIC` untuk semua database, jadi role yang di-revoke
+  tetap dapat CONNECT via PUBLIC (terverifikasi: `has_database_privilege = true` dan login
+  lintas-DB berhasil). Enforcement data tetap solid, tapi DSN keliru tidak "ditolak di
+  gerbang" — baru gagal saat query.
+- Opsi untuk isolasi level koneksi yang benar: `REVOKE CONNECT ON DATABASE backend_db /
+  ikndemo_backend FROM PUBLIC` lalu GRANT ulang ke role tenant (sudah di-grant).
+  Blast radius: hanya login non-superuser ke 2 DB tenant (terverifikasi tidak ada
+  konektor non-superuser lain di kedua DB itu; pgbouncer/admin via `postgres` superuser
+  tidak terpengaruh). **Keputusan user menunggu**.
