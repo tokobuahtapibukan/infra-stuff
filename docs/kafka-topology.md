@@ -43,14 +43,14 @@ mengalir ke BQ `game_transactions_raw`, tidak seperti ikndev), `game-transaction
 `audit.event`, `be.game.bet`, `be.prize.credited`, `dlq-lcc-nvy9oqz`, `game-transaction`,
 `game-transaction-{buah5758,ikn788,hambabet,rumushoki,pengenwd,terios88,cinabotak,cinasuper,omsipit,terbangwd,tapakhoki,dutaledak,padi808}`,
 `game-transaction-outbox-kafka-buah5758`, `spinwheel.prize.won`, `ticket.granted`
-— **tidak ada topik fruit4d** (lottery belum live di prod; topik prod dibuat saat go-live,
-usulan penamaan: `fruit4d-prod-transaction`, konsisten pola `{service}-{env}-transaction`).
+— topik fruit4d prod: **`fruit4d-production-transaction`** (3 partisi, RF 3; dibuat 2026-11-28
+saat go-live lottery; konsumen/produsennya pod fruit4d sendiri — bukan jalur BQ, seperti staging).
 
 ## BigQuery sink connector per env (apa yang benar-benar sampai ke BQ)
 
 | Env | Connector | project.dataset | Topics di-map | Fruit4d? |
 | :-- | :-- | :-- | :-- | :-- |
-| prod | `lcc-nvy9oqz` (RUNNING) | `tokobuah-production.game_reports` | 14× `game-transaction-{company}` + `audit.event`, `ticket.granted`, `spinwheel.prize.won` | ❌ (topik fruit4d prod belum ada — lottery belum live di prod) |
+| prod | `lcc-nvy9oqz` (RUNNING) | `tokobuah-production.game_reports` | 14× `game-transaction-{company}` + `audit.event`, `ticket.granted`, `spinwheel.prize.won` | ❌ by design — `fruit4d-production-transaction` (bet-event) tidak di-map ke BQ, konsumennya pod fruit4d sendiri |
 | staging | `lcc-k8g202g` (RUNNING) | `tokobuah-staging-499001.game_reports` | `be.game.bet`→bets_raw, `audit.event`, `spinwheel.prize.won`, `ticket.granted`, `game-transaction-ikndev`→game_transactions_raw | ✅ **SUDAH MENGALIR** |
 
 **Koreksi 2026-11-28 (vonis salah versi-1):** transaksi lottery fruit4d **SUDAH masuk BigQuery

@@ -1,0 +1,20 @@
+id: fruit4d-prod-services-alive
+service: game-engine
+env: production
+claim: "7 deployment fruit4d di game-cluster ns/fruit4d (all, consumer, integrator-bo, public, scheduler, seamless, superadmin-bo) semuanya available; 4 iLB internal aktif (seamless 10.20.16.84, integrator-bo 10.20.16.118, public 10.20.16.120, superadmin-bo 10.20.16.121)"
+belief_source: "Go-live 2026-11-28/29 (sesi api-fruit-lottery): apply kustomization production/game/fruit4d + deploy ESPv2 config *.tokobuahapi.store (issuer ikn-auth, jwks 10.20.16.10, audience ikn-services); verifikasi kubectl get pods 7/7 Running & get svc 4 LoadBalancer"
+requires_tools: [kubectl]
+check:
+  tool: k8s_deployments_healthy
+  args:
+    context: gke_tokobuah-production_asia-southeast1-c_game-cluster
+    namespaces: [fruit4d]
+expect:
+  unhealthy: 0
+  deployments_total: 7
+severity: warn
+recheck: 12h
+retry: 2
+created: 2026-11-29
+last_verified: null
+status: active

@@ -245,6 +245,7 @@ Hingga saat ini, `/home/adminbuah/config-new.json` mengelola **72 rute reverse p
 | `/spribe-game-detail-dev`| `https://games-info.staging.spribe.dev` | Dev / Staging |
 | `/spribe-dev` | `https://secure-ga.staging.spribe.io/v3` | Dev / Staging |
 | `/fruit4d-dev` | `http://10.10.31.221` | Dev / Staging |
+| `/fruit4d-prod` *(PENDING — belum dipasang)* | `http://10.20.16.84` | Production — iLB internal seamless fruit4d prod (ns fruit4d, game-cluster). Daftarkan saat seed company `buah5758` done & UAT lulus |
 
 ---
 
