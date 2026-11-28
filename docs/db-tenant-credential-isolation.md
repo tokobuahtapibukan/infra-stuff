@@ -1,8 +1,22 @@
 # Rencana: Isolasi Kredensial DB Antar-Tenant (Staging)
 
-Status: **DRAFT — menunggu persetujuan per-aksi (§3)**. Dibuat 2026-11-28.
+Status: **IN PROGRESS — langkah 1–2 selesai; langkah 3 ditunda atas keputusan user
+(2026-11-28)**. Menunggu persetujuan per-aksi (§3) untuk melanjutkan.
 Lingkup: tenant staging `ikndev` (ns `client`) & `ikndemo` (ns `ikndemo`) pada
 Cloud SQL `staging-postgresql` (10.59.128.3).
+
+## Progress (2026-11-28)
+
+| # | Status | Catatan |
+| :-- | :-- | :-- |
+| 1 | ✅ | Backup on-demand sukses |
+| 2 | ✅ | `ikndev_rw` & `ikndemo_rw` dibuat (password sesuai kebijakan Cloud SQL: lower+upper+digit+non-alnum; `_` lolos, gunakan `_` — charset `!@#$%^&*` via `openssl base64` bisa kosong). Password acak disimpan ke K8s Secret `db-user-ikndev` (ns `client`) & `db-user-ikndemo` (ns `ikndemo`); verified login langsung: `ikndev_rw@backend_db`, `ikndemo_rw@ikndemo_backend` |
+| 3 | ⏸️ | **Ditunda user 2026-11-28.** Draft SQL GRANT/REVOKE tersedia di §7 |
+| 4–8 | ⏳ | Belum |
+| 9 | ⏳ | Belum |
+
+Juga: user uji `_pwdtest_rw` / `_symu_rw` (diagnosa kebijakan) sudah dihapus dengan
+izin eksplisit user (§2).
 
 ## 1. Temuan (diverifikasi live 2026-11-28, read-only)
 
@@ -79,3 +93,47 @@ Tidak ada accountability/least-privilege antar-tenant.
       manual)? memastikan `ikndev_rw`/`ikndemo_rw` punya CREATE cukup.
 - [ ] Konfirmasi tidak ada layanan/tooling lain (drift engine, dashboard, script
       admin) yang login sebagai `postgres` runtime.
+
+## 7. Draft SQL langkah 3 (GRANT/REVOKE — belum dieksekusi; tunggu persetujuan)
+
+12 database live di instance: `audit_db`, `backend_db`, `cloudsqladmin`,
+`connector_summary`, `domain_management`, `gamelist`, `ikn_shared_db`,
+`ikndemo_backend`, `pga`, `postgres`, `spinwheel`, `superadmin_reports`.
+(`cloudsqladmin` milik GCP, disisakan.)
+
+```sql
+-- ikndev_rw -> backend_db
+GRANT CONNECT, TEMPORARY ON DATABASE backend_db TO ikndev_rw;
+GRANT USAGE, CREATE ON SCHEMA public TO ikndev_rw;
+GRANT ALL PRIVILEGES ON ALL TABLES    IN SCHEMA public TO ikndev_rw;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO ikndev_rw;
+GRANT ALL PRIVILEGES ON ALL FUNCTIONS IN SCHEMA public TO ikndev_rw;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  GRANT ALL PRIVILEGES ON TABLES TO ikndev_rw;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  GRANT ALL PRIVILEGES ON SEQUENCES TO ikndev_rw;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  GRANT ALL PRIVILEGES ON FUNCTIONS TO ikndev_rw;
+REVOKE CONNECT ON DATABASE audit_db, connector_summary, domain_management,
+  gamelist, ikn_shared_db, ikndemo_backend, pga, postgres, spinwheel,
+  superadmin_reports FROM ikndev_rw;
+
+-- ikndemo_rw -> ikndemo_backend (pola sama)
+GRANT CONNECT, TEMPORARY ON DATABASE ikndemo_backend TO ikndemo_rw;
+GRANT USAGE, CREATE ON SCHEMA public TO ikndemo_rw;
+GRANT ALL PRIVILEGES ON ALL TABLES    IN SCHEMA public TO ikndemo_rw;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO ikndemo_rw;
+GRANT ALL PRIVILEGES ON ALL FUNCTIONS IN SCHEMA public TO ikndemo_rw;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  GRANT ALL PRIVILEGES ON TABLES TO ikndemo_rw;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  GRANT ALL PRIVILEGES ON SEQUENCES TO ikndemo_rw;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  GRANT ALL PRIVILEGES ON FUNCTIONS TO ikndemo_rw;
+REVOKE CONNECT ON DATABASE audit_db, backend_db, connector_summary,
+  domain_management, gamelist, ikn_shared_db, pga, postgres, spinwheel,
+  superadmin_reports FROM ikndemo_rw;
+```
+
+Verifikasi pasca-grant (read-only): login tiap user → `SELECT count(*)` di DB
+sendiri OK; koneksi ke DB lain ditolak (`permission denied for database`).
