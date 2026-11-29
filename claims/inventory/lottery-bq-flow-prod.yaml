@@ -1,0 +1,19 @@
+id: lottery-bq-flow-prod
+service: lottery
+env: production
+claim: "Infra flow lottery fruit4d→BigQuery production terpasang dan live: game-engine-lottery (ns game, cluster game prod) ENABLE_FRUIT4D_MODULE=true, KAFKA_PRODUCER_TOPIC=game-transaction → resolusi game-transaction-{company} (14 topik company + kinsa1001 lengkap di cluster prod lkc-38r9y82) → connector lcc-nvy9oqz (RUNNING) → tokobuah-production.game_reports (14 tabel game_transaction_*_raw + view_all_game_transactions_raw). Pipeline terbukti hidup untuk game lain (PGSOFT 284k row/12j, latest <1 menit saat cek)."
+belief_source: "Live 2026-11-29: kubectl config game-engine-lottery prod vs staging (config paritas: FRUIT4D module on, producer topic game-transaction); bq query INFORMATION_SCHEMA + view — FRUIT4D_LOTTERY/FRUIT4D_LOTTERY_CUSTOM all-time = 0 row KARENA players=0 & bet_events=0 sejak go-live 2026-11-29 (belum ada traffic bet, bukan pipeline putus); scheduler prod bootstrap error 12:37–12:44 UTC (Unknown database → table draws/wallet_calls_open tidak ada) selesai sendiri setelah migrasi, bersih ±6,5 jam berikutnya, draw SG-1 sukses 12:45 UTC. Peta jalur: docs/kafka-topology.md."
+note: "Flow end-to-end baru terbukti saat bet pertama masuk prod (belum ada test bet — butuh izin). TCG_LOTTERY (providerId 31, provider eksternal via game-engine) jalur terpisah, mandek 2026-11-11 — backlog tersendiri, tidak terkait go-live ini. Konfigurasi lottery memang tidak menyebut game-transaction di configmap fruit4d — publisher-nya game-engine-lottery, bukan pod fruit4d."
+check:
+  tool: bq_query_count
+  args:
+    sql: "SELECT COUNT(*) AS count FROM `tokobuah-production.game_reports.view_all_game_transactions_raw` WHERE gameCode IN ('FRUIT4D_LOTTERY','FRUIT4D_LOTTERY_CUSTOM') AND processedAt > TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY)"
+expect:
+  count: 0
+severity: info
+recheck: 24h
+retry: 2
+flip_note: "Kartu fix-tracking kondisi PRE-TRAFFIC. Saat bet lottery pertama masuk prod (pemain nyata atau test bet berizin) → flip expect `count: 0` → `count_min: 1` (window 24-48h sesuai volume, naikkan severity ke warn). Jika FRUIT4D muncul di BQ padahal belum ada bet berarti sesuatu salah tulis data — investigasi, jangan biarkan pass."
+created: 2026-11-30
+last_verified: null
+status: active
