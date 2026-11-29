@@ -1,0 +1,18 @@
+id: fruit4d-prod-seamless-route
+service: game-engine
+env: production
+claim: "Route vendor /fruit4d-prod terpasang di KEDUA provider proxy (JKT 34.101.110.121 & SGP 34.21.136.141, config /home/adminbuah/config-new.json, supervisor proxy_root) dengan target http://34.2.155.172 (VM prod-fruit4d-ingress) yang meneruskan ke iLB seamless fruit4d prod 10.20.16.84 — end-to-end terverifikasi: HTTP jawab dalam <200ms (sebelumnya timeout 10s karena proxy di network default staging yang tidak di-peer ke prod)"
+belief_source: "Live 2026-11-29 (sesi api-fruit-lottery): curl dari luar ke http://34.101.110.121/fruit4d-prod/ & http://34.21.136.141/fruit4d-prod/ = HTTP 404 (ESP jawab utk path root, normal — sama pola dengan /fruit4d-dev); kontrol path ngasal 404 0.08s"
+note: "404 pada path root = SEHAT (ESP/app jawab). Yang gagal = timeout/000/502 (route mati atau jalur putus). Status kontrol /fruit4d-dev tetap dipakai pembanding. Config proxy harus identik di JKT & SGP (gotcha KB: edit satu server saja → region lain 404). Perhatian §5: jangan pernah menaruh secret di config proxy."
+check:
+  tool: http_probe_status
+  args:
+    url: "http://34.101.110.121/fruit4d-prod/"
+expect:
+  status_in: [200, 401, 403, 404]
+severity: warn
+recheck: 12h
+retry: 2
+created: 2026-11-29
+last_verified: null
+status: active

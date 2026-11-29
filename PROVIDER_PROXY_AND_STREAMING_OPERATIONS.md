@@ -245,7 +245,7 @@ Hingga saat ini, `/home/adminbuah/config-new.json` mengelola **72 rute reverse p
 | `/spribe-game-detail-dev`| `https://games-info.staging.spribe.dev` | Dev / Staging |
 | `/spribe-dev` | `https://secure-ga.staging.spribe.io/v3` | Dev / Staging |
 | `/fruit4d-dev` | `http://10.10.31.221` | Dev / Staging |
-| `/fruit4d-prod` *(PENDING — belum dipasang)* | `http://10.20.16.84` | Production — iLB internal seamless fruit4d prod (ns fruit4d, game-cluster). Daftarkan saat seed company `buah5758` done & UAT lulus |
+| `/fruit4d-prod` *(TERPASANG & FUNGSIONAL 2026-11-29)* | `http://34.2.155.172` | Production — via VM `prod-fruit4d-ingress` (e2-micro, production-platform-vpc) → iLB seamless `10.20.16.84`. Verified: HTTP jawab <200ms via JKT & SGP (404 root = ESP normal). Kenapa tidak langsung `10.20.16.84`: proxy JKT/SGP di network DEFAULT staging yang tidak di-peer ke prod → butuh hop publik terkontrol; firewall ingress VM hanya allow 34.101.110.121/32 & 34.21.136.141/32. Claim: `claims/inventory/prod-fruit4d-ingress-vm.yaml`, `claims/surface/fruit4d-prod-seamless-route.yaml` |
 
 ---
 

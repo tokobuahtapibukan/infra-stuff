@@ -1,0 +1,20 @@
+id: prod-fruit4d-ingress-vm
+service: game-engine
+env: production
+claim: "VM prod-fruit4d-ingress (project tokobuah-production, zone asia-southeast1-b) RUNNING sebagai e2-micro di production-platform-vpc/client-gke-subnet — mini reverse-proxy /fruit4d-prod: external IP 34.2.155.172 (static prod-fruit4d-ingress-ip) → iLB seamless 10.20.16.84. Hardened: tanpa service account/scopes, shielded VM (secure-boot+vtpm+integrity), firewall ingress tcp:80 HANYA dari 34.101.110.121/32 & 34.21.136.141/32 (rule allow-fruit4d-ingress-from-provider-proxy, logging on), SSH hanya via IAP, password auth off, unattended-upgrades on"
+belief_source: "Live 2026-11-29 (sesi api-fruit-lottery go-live): VM dibuat + firewall rule + nginx-light (server_tokens off, single vhost default_server), verifikasi gcloud + ssh IAP + curl backend 10.20.16.84 dari VM = HTTP 404 (4ms, ESP jawab)"
+note: "Akar masalah jalur: proxy vendor JKT/SGP (proxy-stg-jkt/proxy-sgp) berada di network DEFAULT project staging yang TIDAK di-peer ke production-platform-vpc — peering staging-platform-vpc↔prod ada tapi tidak membantu proxy. Maka jalur vendor→prod dibuat via publik terkontrol (firewall 2 IP saja). Jika status != RUNNING atau firewall rule berubah, verifikasi langsung per AGENTS.md §8. Rollback = delete VM + IP + firewall rule + kembalikan route proxy."
+check:
+  tool: gcp_instance_shape
+  args:
+    project: tokobuah-production
+    zone: asia-southeast1-b
+    instance: prod-fruit4d-ingress
+expect:
+  status: RUNNING
+severity: warn
+recheck: 24h
+retry: 2
+created: 2026-11-29
+last_verified: null
+status: active
