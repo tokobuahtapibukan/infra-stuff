@@ -1,0 +1,20 @@
+id: 3pay-release-sa-roles
+service: 3pay-panel
+env: staging
+claim: "SA rilis sa-3pay-release (trigger fe-3pay-*-tag-production) hanya punya roles/logging.logWriter di level project tokobuah-staging-499001"
+belief_source: "Dibuat & diverifikasi 2026-12-01 (izin user): get-iam-policy staging → [roles/logging.logWriter]. Binding resource-level (tidak tercakup hash ini): roles/artifactregistry.writer pada repo tokobuah-production/asia-southeast1/tokobuah. Pair: 3pay-release-sa-no-prod-project-roles."
+note: "SA ini hanya build + push image rilis 3pay-panel-<portal>:X.Y.Z ke registry production; TIDAK boleh punya hak deploy (run.*) — deploy production adalah langkah terpisah dengan approval (AGENTS.md §1). Hash 6382b2a3ade5ce80 = [roles/logging.logWriter]."
+requires_tools: [gcloud]
+check:
+  tool: iam_policy_hash
+  args:
+    project: tokobuah-staging-499001
+    member_contains: "sa-3pay-release@"
+expect:
+  hash: "6382b2a3ade5ce80"
+severity: warn
+recheck: 24h
+retry: 1
+created: 2026-12-01
+last_verified: null
+status: active

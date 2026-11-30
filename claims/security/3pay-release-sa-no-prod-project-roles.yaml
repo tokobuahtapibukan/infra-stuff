@@ -1,0 +1,20 @@
+id: 3pay-release-sa-no-prod-project-roles
+service: 3pay-panel
+env: production
+claim: "SA rilis sa-3pay-release TIDAK punya role apa pun di level project tokobuah-production (hanya writer di repo Artifact Registry tokobuah)"
+belief_source: "Dibuat & diverifikasi 2026-12-01 (izin user): get-iam-policy tokobuah-production → 0 role untuk sa-3pay-release; get-iam-policy repo tokobuah (asia-southeast1) → roles/artifactregistry.writer."
+note: "Hash e3b0c44298fc1c14 = set role kosong. Drift = SA rilis mendapat role project-level di production (mis. run.admin) → artinya pipeline tag bisa deploy/ubah production tanpa approval → review & cabut."
+requires_tools: [gcloud]
+check:
+  tool: iam_policy_hash
+  args:
+    project: tokobuah-production
+    member_contains: "sa-3pay-release@"
+expect:
+  hash: "e3b0c44298fc1c14"
+severity: critical
+recheck: 24h
+retry: 1
+created: 2026-12-01
+last_verified: null
+status: active
