@@ -1,0 +1,18 @@
+id: tripay-prod-cb-public-live
+service: tripay-sc
+env: production
+claim: "https://cb.vapay.site/healthz menjawab 200 lewat Cloudflare → GKE Ingress 34.120.86.166 → wl-callback (provider callbacks; down = transactions stuck PENDING) di prod-core-cluster/tripay"
+belief_source: "Live 2026-12-01: setelah record DNS proxied dibuat, curl lewat Cloudflare (edge SIN) = 200 {\"status\":\"ok\"}; log LB: Cloudflare → 200 ACCEPT, akses langsung non-Cloudflare → 403 DENY"
+note: "Gagal = cek urutan: record Cloudflare (proxied ke 34.120.86.166), SSL mode Full (strict) + sertifikat Origin CA vapay-origin-tls, Ingress backends HEALTHY, pod Ready. Origin lock dipantau kartu cloudarmor-prod-gameengine."
+check:
+  tool: http_probe_status
+  args:
+    url: "https://cb.vapay.site/healthz"
+expect:
+  status: 200
+severity: critical
+recheck: 12h
+retry: 2
+created: 2026-12-01
+last_verified: null
+status: active
