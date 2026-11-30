@@ -1,0 +1,25 @@
+id: prod-egress-ips
+service: tripay
+env: production
+claim: "Egress production asia-southeast1 keluar HANYA lewat 34.126.148.104 (prod-nat-sg, AUTO, dipakai bersama semua workload prod termasuk tripay), dan IP cadangan payment-gateway-nat-ip = 34.124.192.178 tetap RESERVED. Kedua IP di-whitelist di vendor payment gateway."
+belief_source: "Dibuat 2026-12-01 (sesi tripay prod): gcloud routers get-nat-ip-info prod-router-sg → 1 IP 34.126.148.104; gcloud compute addresses create payment-gateway-nat-ip → 34.124.192.178 RESERVED. Spec: company-deployment-key/production/payment-gateway/egress-ip.md"
+note: "NAT AUTO bisa menambah IP sendiri (port habis) atau kehilangan IP kalau NAT diubah ke MANUAL → transaksi ke vendor gagal acak. IP cadangan tidak punya proteksi hapus di GCP. Kalau 34.126.148.104 diblokir/hilang: pasang IP cadangan ke prod-nat-sg (perintah darurat di egress-ip.md, butuh approval; semua egress prod pindah ke IP itu). Saat itu, flip expect nat_ips ke 34.124.192.178 dan reserved_status ke IN_USE."
+check:
+  tool: gcp_nat_egress_ips
+  args:
+    project: tokobuah-production
+    region: asia-southeast1
+    router: prod-router-sg
+    nat: prod-nat-sg
+    reserved_address: payment-gateway-nat-ip
+expect:
+  nat_ips: "34.126.148.104"
+  nat_ip_count: 1
+  reserved_status: RESERVED
+  reserved_ip: "34.124.192.178"
+severity: critical
+recheck: 12h
+retry: 2
+created: 2026-12-01
+last_verified: null
+status: active
