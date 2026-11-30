@@ -149,6 +149,9 @@ Tokobuah operates a high-availability, multi-tenant iGaming, FinTech, Payment, a
   * SSH (port 22) hanya dari: VPN gateway `10.10.16.10` (sg-vpn-gateway-dev-1), `10.10.16.11` (sg-vpn-gateway), `10.10.8.2` (jkt-vpn-gateway), dan range IAP `35.235.240.0/20` (gcloud compute ssh `--tunnel-through-iap`). Rules: `allow-ssh-staging-platform`, `default-allow-ssh`, `allow-partner-scp`.
   * RDP (3389) dari internet: **dihapus** (`default-allow-rdp` deleted 2026-11-20).
   * Di-watcher oleh drift card `staging-ssh-firewall-scoped` (infra-stuff/claims/meta) — pelebaran kembali sourceRanges = drift alert.
+* **Firewall network `default` di tokobuah-production (dibersihkan 2026-12-01)**:
+  * Network `default` (auto-mode, 43 subnet) tidak dipakai apa pun. Rule bawaannya dihapus atas izin user: `default-allow-ssh` (22 dari 0.0.0.0/0), `default-allow-rdp` (3389 dari 0.0.0.0/0), `default-allow-icmp`, `default-allow-internal` (10.128.0.0/9). Spec untuk rollback: company-deployment-key `production/network/default-network-firewall-rules-removed-2026-12-01.json`.
+  * SSH ke VM production hanya lewat IAP (`allow-ssh-from-iap`, 35.235.240.0/20). Di-watcher oleh drift card `prod-no-rdp-ssh-iap-only` (claims/security).
 
 * **Cloudflare Proxy Integration**:
   * Public domains (`tripay-be.iknstaging.com`, `tripay-cb.iknstaging.com`, `tripay-open.iknstaging.com`) resolve to Cloudflare edge IPs (`172.67.158.13`, `104.21.49.25`).

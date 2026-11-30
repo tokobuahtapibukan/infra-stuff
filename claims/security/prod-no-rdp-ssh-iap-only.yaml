@@ -1,0 +1,21 @@
+id: prod-no-rdp-ssh-iap-only
+service: meta
+env: production
+claim: "tokobuah-production: tidak ada firewall rule yang membuka RDP (tcp:3389), dan rule SSH allow-ssh-from-iap hanya dari range IAP 35.235.240.0/20. Rule bawaan network default (ssh/rdp/icmp dari 0.0.0.0/0, internal 10.128.0.0/9) sudah dihapus."
+belief_source: "2026-12-01 (sesi tripay prod, izin user): ekspor spec ke company-deployment-key/production/network/default-network-firewall-rules-removed-2026-12-01.json lalu delete default-allow-ssh/-rdp/-icmp/-internal; network default tidak dipakai apa pun (0 VM, cluster, LB, connector, Cloud SQL, Cloud Run egress, peering)."
+note: "Setara dengan staging-ssh-firewall-scoped (staging hapus default-allow-rdp 2026-11-20). Keterbatasan cek: tool menghitung rule RDP dan mengecek source rule yang disebut, tapi TIDAK mendeteksi rule SSH 0.0.0.0/0 baru dengan nama lain — kalau ada yang membuat ulang default-allow-ssh, cek manual: gcloud compute firewall-rules list --filter='sourceRanges:0.0.0.0/0 AND allowed[].ports:22'."
+check:
+  tool: gcp_firewall_sources
+  args:
+    project: tokobuah-production
+    rules: [allow-ssh-from-iap]
+    expected_sources: ["35.235.240.0/20"]
+expect:
+  ssh_sources_ok: true
+  rdp_rule_count: 0
+severity: critical
+recheck: 24h
+retry: 2
+created: 2026-12-01
+last_verified: null
+status: active
