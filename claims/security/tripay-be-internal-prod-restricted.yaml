@@ -1,7 +1,7 @@
 id: tripay-be-internal-prod-restricted
 service: tripay
 env: production
-claim: "ILB tripay-be-internal production (10.20.16.66:80 -> wl-be, prod-core-cluster ns tripay) hanya bisa dijangkau dari subnet tripay-fe-egress 10.20.48.0/26 (Cloud Run tripay-fe, Direct VPC egress)"
+claim: "ILB tripay-be-internal production (10.20.16.66:80 -> wl-be, prod-core-cluster ns tripay) hanya bisa dijangkau dari subnet tripay-fe-egress 10.20.48.0/26 dan 3pay-panel-egress 10.20.48.64/26 (Cloud Run, Direct VPC egress; 3pay ditambah 2026-12-01 atas izin owner)"
 belief_source: "Dibuat 2026-12-01 (sesi tripay prod, prasyarat P1 tripay-fe DEPLOY.prod.md): address prod-tripay-be-internal, Service + NetworkPolicy allow-tripay-fe-ilb dari company-deployment-key/production/tripay/k8s/service-internal.yaml; firewall GKE k8s-fw-ab94a2a2dc3e94b27a501ea5f915b48a source 10.20.48.0/26; uji negatif dari prod-db-proxy (10.20.16.5) = timeout"
 note: "Penting selama fix getClientIp (P2) belum rilis: wl-be v1.0.2 mempercayai cf-connecting-ip dari pemanggil mana pun, jadi siapa pun yang bisa menjangkau ILB ini bisa memalsukan IP user. Jangan perlebar source. Kalau Service dibuat ulang, nama firewall berubah → kartu DRIFTED: update nama rule di sini setelah memastikan source tetap 10.20.48.0/26. Lapisan kedua: NetworkPolicy allow-tripay-fe-ilb (namespace deny-by-default)."
 check:
@@ -10,7 +10,7 @@ check:
     project: tokobuah-production
     rules:
       - k8s-fw-ab94a2a2dc3e94b27a501ea5f915b48a
-    expected_sources: ["10.20.48.0/26"]
+    expected_sources: ["10.20.48.0/26", "10.20.48.64/26"]
 expect:
   ssh_sources_ok: true
 severity: critical

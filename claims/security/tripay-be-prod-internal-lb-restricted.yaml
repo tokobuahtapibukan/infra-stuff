@@ -1,17 +1,17 @@
 id: tripay-be-prod-internal-lb-restricted
 service: tripay
 env: production
-claim: "LB internal wl-be production (Service tripay/tripay-be-internal) di-pin ke 10.20.16.66 dengan loadBalancerSourceRanges 10.20.48.0/26 (subnet tripay-fe-egress, Cloud Run tripay-fe Direct VPC egress); jalur internal ke wl-be hanya dari subnet itu"
+claim: "LB internal wl-be production (Service tripay/tripay-be-internal) di-pin ke 10.20.16.66 dengan loadBalancerSourceRanges 10.20.48.0/26 (tripay-fe-egress) + 10.20.48.64/26 (3pay-panel-egress, ditambah 2026-12-01); jalur internal ke wl-be hanya dari dua subnet Cloud Run itu"
 belief_source: "Dibuat & di-apply 2026-12-01 (sesi tripay prod, prasyarat P1 tripay-fe DEPLOY.prod.md): address prod-tripay-be-internal = 10.20.16.66, firewall GKE k8s-fw-ab94a2a2dc3e94b27a501ea5f915b48a source 10.20.48.0/26, uji negatif dari prod-db-proxy timeout. Manifest: company-deployment-key production/tripay/k8s/service-internal.yaml (commit 4a7c9d1). Diminta dari chatroom tripay-fe."
-note: "Versi production dari tripay-be-internal-lb-restricted (staging). Kartu ini mengecek MANIFEST (2 baris: IP pin + source range); kondisi live firewall dicek kartu tripay-be-internal-prod-restricted (gcp_firewall_sources, critical). Lapisan kedua di manifest yang sama: NetworkPolicy allow-tripay-fe-ilb (tidak ikut dihitung pola ini). Jangan perlebar source selama fix getClientIp (P2) belum rilis: wl-be v1.0.2 mempercayai cf-connecting-ip dari pemanggil mana pun."
+note: "Versi production dari tripay-be-internal-lb-restricted (staging). Kartu ini mengecek MANIFEST (3 baris: IP pin + 2 source range); kondisi live firewall dicek kartu tripay-be-internal-prod-restricted (gcp_firewall_sources, critical). Lapisan kedua di manifest yang sama: NetworkPolicy allow-tripay-fe-ilb (tidak ikut dihitung pola ini). Jangan perlebar source selama fix getClientIp (P2) belum rilis: wl-be v1.0.2 mempercayai cf-connecting-ip dari pemanggil mana pun."
 check:
   tool: repo_grep_count
   args:
     repo: "~/tokobuah/company-deployment-key"
     files: "production/tripay/k8s/service-internal.yaml"
-    pattern: "^\\s*(loadBalancerIP:\\s*\"?10\\.20\\.16\\.66|-\\s*\"?10\\.20\\.48\\.0/26)"
+    pattern: "^\\s*(loadBalancerIP:\\s*\"?10\\.20\\.16\\.66|-\\s*\"?10\\.20\\.48\\.(0|64)/26)"
 expect:
-  count: 2
+  count: 3
 severity: warn
 recheck: 24h
 retry: 1
