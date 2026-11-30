@@ -1,16 +1,16 @@
 id: cloudarmor-prod-gameengine
 service: game-engine
 env: production
-claim: "cf-origin-lock-production terpasang di 7 backend (5 game-engine: all, launcher, pg, pp, transactions + 2 amp: build, serve)"
-belief_source: "MASTER_INFRA_KNOWLEDGE_BASE.md §14 (5 game-engine) → 2026-11-21: +2 amp (amp-build-service, amp-serve-service)"
-note: "2 backend amp di prod-core-cluster berbagi policy cf-origin-lock-production yang sama dengan 5 backend game-engine di game-cluster."
+claim: "cf-origin-lock-production terpasang di 10 backend (5 game-engine: all, launcher, pg, pp, transactions + 2 amp: build, serve + 3 tripay: be, open, callback)"
+belief_source: "MASTER_INFRA_KNOWLEDGE_BASE.md §14 (5 game-engine) → 2026-11-21: +2 amp (amp-build-service, amp-serve-service) → 2026-12-01: +3 tripay (ingress tripay-ingress, prod-core-cluster ns tripay; direct access to 34.120.86.166 verified 403 on all 5 hosts)"
+note: "2 backend amp + 3 backend tripay di prod-core-cluster berbagi policy cf-origin-lock-production yang sama dengan 5 backend game-engine di game-cluster. Backend tripay = payment gateway (vapay.site): kalau count turun, cek dulu apakah salah satu backend tripay kehilangan policy (origin terbuka ke publik)."
 check:
   tool: gcp_backend_services_policy
   args:
     project: tokobuah-production
     policy_suffix: cf-origin-lock-production
 expect:
-  count: 7
+  count: 10
 severity: critical
 recheck: 12h
 retry: 2
