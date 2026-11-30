@@ -1,0 +1,21 @@
+id: tripay-fe-base-image-policy
+service: tripay-fe
+env: both
+claim: "Dockerfile tripay-fe memakai node:24 (bookworm-slim), bukan stream EOL (node <=22)"
+belief_source: "Dockerfile repo tripay-fe 2026-12-01 (tag v1.0.0)"
+check:
+  tool: repo_grep_count
+  args:
+    repos:
+      - "~/tokobuah/tripay-fe"
+    files: "Dockerfile*"
+    pattern: "node:(1[0-9]|2[0-2])([.:@-]|\\b)"
+expect:
+  count: 0
+severity: warn
+recheck: 7d
+retry: 1
+local_only: true
+created: 2026-12-01
+last_verified: null
+status: active

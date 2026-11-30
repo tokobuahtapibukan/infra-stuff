@@ -1,0 +1,18 @@
+id: tripay-fe-staging-live
+service: tripay-fe
+env: staging
+claim: "Backoffice vendor tripay-fe (brand Poweronepay) staging hidup di https://poweronepay.stagingtokobuah.xyz (Cloud Run tripay-fe, asia-southeast1, domain mapping, sertifikat Google-managed); /login = 200"
+belief_source: "Deploy 2026-11-22 (sesi tripay-fe); redeploy v1.0.0 2026-12-01 revision tripay-fe-00006-mql, smoke test via domain: /login 200, proxy -> wl-be (ILB 10.10.16.52) sampai cek JWT, tanpa IP internal di HTML."
+note: "Surface publik (input radar sentinel): panel vendor untuk demo head-to-head vs backoffice in-house, dibuka tanpa VPN/IAP — hanya login aplikasi; wl-be tetap verifikasi JWT. CNAME Cloudflare poweronepay -> ghs.googlehosted.com DNS-only (proxied bisa memblokir sertifikat Google). TLS error/000 = cek domain mapping & CNAME; 404 Google = mapping hilang; 5xx setelah redeploy = cek log startup '[tripay-fe] invalid backend config' (env wajib, lihat repo tripay-fe DEPLOY.md)."
+check:
+  tool: http_probe_status
+  args:
+    url: "https://poweronepay.stagingtokobuah.xyz/login"
+expect:
+  status_in: [200]
+severity: warn
+recheck: 12h
+retry: 2
+created: 2026-12-01
+last_verified: null
+status: active

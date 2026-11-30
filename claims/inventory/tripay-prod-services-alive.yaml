@@ -3,7 +3,7 @@ service: tripay-sc
 env: production
 claim: "4 deployment tripay (be, open, callback 2 replika; cron 1) di prod-core-cluster ns/tripay semuanya available, image v1.0.2 dipin digest, egress lewat 34.126.148.104, Mongo via PSC prod-tripay(-sandbox)-psc-0"
 belief_source: "Deploy 2026-12-01 (sesi tripay prod): kubectl apply dari company-deployment-key/production/tripay/k8s; 7/7 pod Ready ~60s, log start tanpa error, seeder insert FPR/EXCM/root/40 permission/7 log-type, gcsfuse mount ke tokobuah-production-tripay-storage, ifconfig.me dari pod = 34.126.148.104, kubectl diff kosong"
-note: "Belum ada ingress (akses publik). Domain final vapay.site (DNS masih di Namecheap). Kalau deployments_total berubah: cek apakah ada service baru/terhapus dan update kartu."
+note: "Belum ada ingress (akses publik). Domain final vapay.site (NS sudah Cloudflare brad/naomi — dig live 2026-12-01, sesi tripay-fe; sebelumnya tercatat Namecheap). Kalau deployments_total berubah: cek apakah ada service baru/terhapus dan update kartu."
 requires_tools: [kubectl]
 check:
   tool: k8s_deployments_healthy
