@@ -1,0 +1,21 @@
+id: prod-db-proxy-vm
+service: meta
+env: production
+claim: "VM prod-db-proxy (tokobuah-production, asia-southeast1-b, 10.20.16.5, tanpa IP publik) RUNNING sebagai e2-micro — HAProxy untuk DB tenant prod (Postgres 5432-5455, MySQL 3306, Redis 6379-6387), proxy GKE API 6443-6445, dan Atlas tripay 1024-1029 untuk akses dev via VPN. Config sumber kebenaran = metadata haproxy-cfg (dimuat boot script)"
+belief_source: "Audit live 2026-11-30: gcloud describe + ssh IAP (ss -ltnp, sha256 /etc/haproxy/haproxy.cfg == metadata haproxy-cfg, 33 frontend)"
+note: "Tidak ada configmap workload prod yang menyebut 10.20.16.5 (cek 2026-11-30, 3 cluster); koneksi live saat audit hanya dari VPN staging + 10.10.40.18 (GKE API proxy). Blok Atlas tripay: company-deployment-key/production/tripay/db-access."
+check:
+  tool: gcp_instance_shape
+  args:
+    project: tokobuah-production
+    zone: asia-southeast1-b
+    instance: prod-db-proxy
+expect:
+  status: RUNNING
+  machine_type: e2-micro
+severity: warn
+recheck: 24h
+retry: 2
+created: 2026-11-30
+last_verified: null
+status: active

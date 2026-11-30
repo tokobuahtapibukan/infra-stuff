@@ -717,6 +717,54 @@ def chk_bq_query_count(args):
     return out
 
 
+def _kernel_key(release):
+    """'6.1.0-57-cloud-amd64' -> (6, 1, 0, 57): urutan ABI kernel Debian."""
+    m = re.match(r"(\d+)\.(\d+)\.(\d+)-(\d+)", release or "")
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def chk_gcp_vm_os_health(args):
+    """VM Manager (OS Config, read-only): CVE CRITICAL/HIGH yang SUDAH ada paket perbaikannya,
+    kernel lebih baru yang terinstal tapi belum di-boot (reboot tertunda), dan umur laporan.
+    Butuh osconfig.googleapis.com aktif + metadata enable-osconfig=TRUE di VM."""
+    base = (f"https://osconfig.googleapis.com/v1/projects/{args['project']}"
+            f"/locations/{args['zone']}/instances/{args['instance']}")
+    rep = api_get(f"{base}/vulnerabilityReport")
+    if "error" in rep:
+        raise CheckError(f"vulnerabilityReport: {str(rep['error'].get('message', rep['error']))[:150]}")
+    fixable = {"CRITICAL": 0, "HIGH": 0}
+    for v in rep.get("vulnerabilities") or []:
+        sev = ((v.get("details") or {}).get("severity") or "").upper()
+        if sev in fixable and v.get("availableInventoryItemIds"):
+            fixable[sev] += 1
+    inv = api_get(f"{base}/inventory?view=FULL")
+    if "error" in inv:
+        raise CheckError(f"inventory: {str(inv['error'].get('message', inv['error']))[:150]}")
+    running = _kernel_key((inv.get("osInfo") or {}).get("kernelRelease"))
+    if running is None:
+        raise CheckError("inventory tanpa osInfo.kernelRelease")
+    newer = []
+    for item in (inv.get("items") or {}).values():
+        if item.get("type") != "INSTALLED_PACKAGE":
+            continue
+        name = ((item.get("installedPackage") or {}).get("aptPackage") or {}).get("packageName", "")
+        m = re.match(r"linux-image-(\d+\.\d+\.\d+-\d+)-", name)
+        if m and (_kernel_key(m.group(1)) or ()) > running:
+            newer.append(name)
+    age_h = None
+    if rep.get("updateTime"):  # RFC3339 UTC, mis. 2026-11-30T10:00:00.123Z
+        ts = datetime.strptime(rep["updateTime"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+        age_h = round((datetime.now(timezone.utc) - ts).total_seconds() / 3600, 1)
+    return {
+        "fixable_critical": fixable["CRITICAL"],
+        "fixable_high": fixable["HIGH"],
+        "reboot_pending": bool(newer),
+        "report_age_h": age_h,
+        "_running_kernel": ".".join(map(str, running)),
+        "_newer_kernels": sorted(newer),
+    }
+
+
 CHECKS = {
     "gcp_backend_services_policy": chk_gcp_backend_services_policy,
     "gcp_target_proxies_no_policy": chk_gcp_target_proxies_no_policy,
@@ -744,6 +792,7 @@ CHECKS = {
     "gcp_instance_shape": chk_gcp_instance_shape,
     "cloudarmor_cloudflare_coverage": chk_cloudarmor_cloudflare_coverage,
     "bq_query_count": chk_bq_query_count,
+    "gcp_vm_os_health": chk_gcp_vm_os_health,
 }
 
 

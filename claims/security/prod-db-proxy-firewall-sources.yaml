@@ -1,0 +1,26 @@
+id: prod-db-proxy-firewall-sources
+service: meta
+env: production
+claim: "Sumber yang boleh menjangkau prod-db-proxy (10.20.16.5) tidak melebar: Atlas tripay (tcp:1024-1029, rule allow-vpn-to-tripay-atlas-proxy) hanya dari 2 VM VPN Singapore; DB/Redis (allow-internal-db-redis) hanya dari 4 range yang ada saat audit; SSH hanya dari IAP"
+belief_source: "gcloud compute firewall-rules list tokobuah-production 2026-11-30 + spec company-deployment-key/production/tripay/db-access/firewall-allow-vpn-to-tripay-atlas-proxy.json"
+note: "allow-internal-db-redis (tcp:5432-5500,3306,6379-6387) TIDAK punya target tag (berlaku ke semua VM di production-platform-vpc) dan mencakup seluruh subnet staging 10.10.16.0/20 yang berisi 8 node GKE staging + 10.10.40.0/24 (taiwan staging) → pod staging bisa menjangkau proxy DB prod di level jaringan. Kartu ini MENGUNCI kondisi itu supaya tidak melebar lagi; mempersempitnya butuh keputusan terpisah (siapa yang memang butuh). VPN sumber di-SNAT ke IP VM-nya (koneksi live dari 10.10.16.10 terlihat di HAProxy)."
+check:
+  tool: gcp_firewall_sources
+  args:
+    project: tokobuah-production
+    rules:
+      - allow-vpn-to-tripay-atlas-proxy
+      - allow-internal-db-redis
+      - allow-ssh-from-iap
+    expected_sources_by_rule:
+      allow-vpn-to-tripay-atlas-proxy: ["10.10.16.10/32", "10.10.16.11/32"]
+      allow-internal-db-redis: ["10.20.16.0/20", "10.20.1.0/24", "10.10.16.0/20", "10.10.40.0/24"]
+      allow-ssh-from-iap: ["35.235.240.0/20"]
+expect:
+  ssh_sources_ok: true
+severity: critical
+recheck: 24h
+retry: 2
+created: 2026-11-30
+last_verified: null
+status: active
