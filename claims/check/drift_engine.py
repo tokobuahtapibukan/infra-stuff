@@ -765,6 +765,27 @@ def chk_gcp_vm_os_health(args):
     }
 
 
+def chk_gcp_nat_egress_ips(args):
+    """Cloud NAT (read-only): IP publik yang sedang dipakai satu NAT gateway (getNatIpInfo) +
+    status alamat statis cadangan (opsional). IP yang di-whitelist vendor tidak boleh berubah
+    diam-diam — NAT AUTO bisa menambah/mengganti IP, dan alamat RESERVED bisa terhapus."""
+    proj, region = args["project"], args["region"]
+    base = f"https://compute.googleapis.com/compute/v1/projects/{proj}/regions/{region}"
+    info = api_get(f"{base}/routers/{args['router']}/getNatIpInfo")
+    if "error" in info:
+        raise CheckError(f"getNatIpInfo: {str(info['error'].get('message', info['error']))[:150]}")
+    nat = next((n for n in info.get("result") or [] if n.get("natName") == args["nat"]), None)
+    if nat is None:
+        raise CheckError(f"NAT {args['nat']} tidak ada di router {args['router']}")
+    ips = sorted(m["natIp"] for m in nat.get("natIpInfoMappings") or [] if m.get("natIp"))
+    out = {"nat_ips": ",".join(ips), "nat_ip_count": len(ips)}
+    if args.get("reserved_address"):
+        addr = api_get(f"{base}/addresses/{args['reserved_address']}")
+        out["reserved_status"] = addr.get("status", "MISSING") if "error" not in addr else "MISSING"
+        out["reserved_ip"] = addr.get("address")
+    return out
+
+
 CHECKS = {
     "gcp_backend_services_policy": chk_gcp_backend_services_policy,
     "gcp_target_proxies_no_policy": chk_gcp_target_proxies_no_policy,
@@ -793,6 +814,7 @@ CHECKS = {
     "cloudarmor_cloudflare_coverage": chk_cloudarmor_cloudflare_coverage,
     "bq_query_count": chk_bq_query_count,
     "gcp_vm_os_health": chk_gcp_vm_os_health,
+    "gcp_nat_egress_ips": chk_gcp_nat_egress_ips,
 }
 
 
