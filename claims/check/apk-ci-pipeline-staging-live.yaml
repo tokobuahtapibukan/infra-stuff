@@ -2,18 +2,18 @@ id: apk-ci-pipeline-staging-live
 service: user-site
 env: staging
 claim: "Pipeline APK Cloud Build (cloudbuild-apk.yaml, 5 step: preflight launch.json via GCS, signing via secret apk-ci-signing, build di container builder image AR, apksigner verify + publish plan, upload via publish.tsv/gsutil) berfungsi end-to-end dan mem-publish APK ke bucket asset staging di path stabil assets/apk/<code>/."
-belief_source: "Verifikasi live 2026-11-30: Cloud Build run c5c9f5a1 (ikndev, dev) SUCCESS 7m35s; build 1edd3bba dengan builder image dari AR SUCCESS 6m08s; curl manifest publik membalas JSON lengkap (versionName 1.0.2, buildId 497df313); sha256 APK yang di-download sama dengan manifest; signature APK = CN=Tokobuah APK CI (keystore dari Secret Manager, bukan debug key). Cache-control diverifikasi: primary/manifest no-cache, archive immutable."
+belief_source: "Verifikasi live 2026-11-30: Cloud Build run c5c9f5a1 (ikndev, dev) SUCCESS 7m35s; build 1edd3bba dengan builder image dari AR SUCCESS 6m08s; build 497df313 SUCCESS 6m12s; curl manifest publik membalas JSON lengkap (versionName 1.0.2, buildId 497df313); sha256 APK yang di-download sama dengan manifest; signature APK = CN=Tokobuah APK CI (keystore dari Secret Manager, bukan debug key). Cache-control diverifikasi: primary/manifest no-cache, archive immutable."
 flip_note: "Kalau pipeline atau builder image di AR dihapus/diubah: perbaiki atau retire kartu."
 check:
   tool: http_json_field
   args:
     url: "https://storage.googleapis.com/tokobuah-staging-499001.firebasestorage.app/assets/apk/ikndev/apk-manifest.json"
-    field: "versionName"
+    field: "companyCode"
 expect:
-  equals: "1.0.2"
+  equals: "ikndev"
 severity: info
 recheck: 7d
 retry: 2
-note: "Kartu menjaga fakta bahwa pipeline APK Cloud Build berfungsi dan manifest publik ter-serve. versionName berubah tiap bump versi (saat verifikasi 1.0.2) — kalau value tidak sama karena bump versi baru, update expect, bukan tanda pipeline rusak. Signature keystore CI asli diverifikasi 2026-11-30 (CN=Tokobuah APK CI). Limitasi tercatat: default pool Cloud Build tidak bisa menjangkau CMS internal 10.10.16.40, jadi CI build skip assets:generate (nama app = COMPANY_CODE, icon repo)."
+note: "Kartu menjaga fakta bahwa pipeline APK Cloud Build berfungsi dan manifest publik ter-serve. companyCode dipilih sebagai expect karena stabil lintas bump versi (tidak berubah tiap build). Signature keystore CI asli diverifikasi 2026-11-30 (CN=Tokobuah APK CI). Limitasi tercatat: default pool Cloud Build tidak bisa menjangkau CMS internal 10.10.16.40, jadi CI build skip assets:generate (nama app = COMPANY_CODE, icon repo)."
 created: 2026-11-30
 status: active

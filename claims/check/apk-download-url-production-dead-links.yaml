@@ -2,7 +2,7 @@ id: apk-download-url-production-dead-links
 service: user-site
 env: production
 claim: "7 dari 14 service usersite production (asia-southeast1) mem-set env APK_DOWNLOAD_URL menunjuk objek APK yang TIDAK ADA di bucket tokobuah-production.firebasestorage.app — bubble 'Unduh Aplikasi' tampil ke user tapi link download 404. Tenanta: cinasuper, dutaledak, kinsa1001, omsipit, padi808, tapakhoki, terbangwd. 5 tenant sehat (cinabotak, hambabet, ikn788/bangkithoki-release.apk, rumushoki, terios88), 2 UNSET (buah5758, pengenwd — pengenwd punya objek APK yatim)."
-belief_source: "Verifikasi live 2026-11-30 (read-only): gcloud storage ls per objek target env tiap service — 7 objek tidak ada (gcloud storage ls gagal, No URLs matched setara). Contoh curl: https://storage.googleapis.com/tokobuah-production.firebasestorage.app/assets/apk/cinasuper/Cinasuper-release.apk -> 404. Envs di-capture dari gcloud run services describe tiap service."
+belief_source: "Verifikasi live 2026-11-30 (read-only): gcloud storage ls per objek target env tiap service — 7 objek tidak ada. Contoh curl: https://storage.googleapis.com/tokobuah-production.firebasestorage.app/assets/apk/cinasuper/Cinasuper-release.apk -> 404. Envs di-capture dari gcloud run services describe tiap service."
 flip_note: "Setiap kali salah satu tenant diperbaiki (APK di-upload ke path env-nya, atau env di-unset): kurangi daftar tenanta di claim. Kalau semua selesai: ubah expect count menjadi 0, lalu pindahkan ke inventory/."
 check:
   tool: http_probe_status
