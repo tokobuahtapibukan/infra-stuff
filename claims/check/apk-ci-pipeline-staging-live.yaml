@@ -14,6 +14,6 @@ expect:
 severity: info
 recheck: 7d
 retry: 2
-note: "Kartu menjaga fakta bahwa pipeline APK Cloud Build berfungsi dan manifest publik ter-serve. companyCode dipilih sebagai expect karena stabil lintas bump versi (tidak berubah tiap build). Signature keystore CI asli diverifikasi 2026-11-30 (CN=Tokobuah APK CI). Limitasi tercatat: default pool Cloud Build tidak bisa menjangkau CMS internal 10.10.16.40, jadi CI build skip assets:generate (nama app = COMPANY_CODE, icon repo)."
+note: "Kartu menjaga fakta bahwa pipeline APK Cloud Build berfungsi dan manifest publik ter-serve. companyCode dipilih sebagai expect karena stabil lintas bump versi (tidak berubah tiap build). Signature keystore CI asli diverifikasi 2026-11-30 (CN=Tokobuah APK CI). Update 2026-11-30: identitas CI build kini lewat _COMPANY_NAME (dari panel) + ikon dari bucket — lihat kartu apk-ci-identity-no-content-engine; limitasi lama 'CI skip assets:generate, nama app = COMPANY_CODE' sudah tidak berlaku sejak commit 2094c29."
 created: 2026-11-30
 status: active

@@ -1,0 +1,20 @@
+id: apk-ci-identity-no-content-engine
+service: user-site
+env: both
+claim: "Pipeline APK Cloud Build membangun identitas tenant TANPA akses content engine: nama dari substitusi _COMPANY_NAME (kirim panel, sumber tabel companies), ikon dari media CMS yang sudah ter-sync di bucket asset (assets/images/<code>/icon/favicon/), dan flavor prod fail-closed (build GAGAL bila nama kosong atau ikon tidak ada)."
+belief_source: "Verifikasi live 2026-11-30: content engine = GKE svc content-management — production HANYA LB internal 10.20.16.46 (kubectl prod-core-cluster, tidak ada external IP), staging LB publik 34.118.229.139 di-firewall (timeout dari internet); panel production tidak punya token CE; domain cinasuper.co dari launch.json parkir di Dynadot. Kesimpulan: Cloud Build default pool mustahil menjangkau CE, jadi identitas lewat jalur asset (commit 2094c29 di user-site)."
+flip_note: "Kalau suatu saat CI dapat akses CE (private worker pool / endpoint publik) atau mekanisme identitas berubah: perbaiki kartu ini — pattern harus tetap menjaga fail-closed prod di cloudbuild-apk.yaml."
+check:
+  tool: repo_grep_count
+  args:
+    repo: "~/tokobuah/user-site"
+    pattern: "flavor prod requires _COMPANY_NAME"
+    files: "cloudbuild-apk.yaml"
+expect:
+  count: 1
+severity: warn
+recheck: 7d
+retry: 2
+note: "Fakta jaringan pendukung (tidak deterministik di engine, diverifikasi manual 2026-11-30): CE production internal-only; CE staging firewalled dari internet. Ikon CMS di bucket terverifikasi ada untuk 7 tenant target rollout (cinasuper, dutaledak, kinsa1001, omsipit, padi808, tapakhoki, terbangwd); padi808 punya 2 favicon — preflight ambil sort-last. dutaledak & kinsa1001 punya 0 domain Active di launch.json production — APK mereka jangan dibangun sampai domain Active (app akan stuck di Loading)."
+created: 2026-11-30
+status: active
