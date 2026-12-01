@@ -3,7 +3,7 @@ service: tripay-fe
 env: production
 claim: "Backoffice tripay-fe reachable at https://poweronepay.tri-pays.com (DNS-only A 8.232.49.38, GCLB + IAP + Cloud Armor) — 302 ke login Google via VPN; host rebrand, paralel dengan poweronepay.vapay.site"
 belief_source: "Live 2026-12-02: Google-managed cert tripay-fe-cert-tripays2 ACTIVE (GTS WR3, exp 2027-03-01), curl tanpa -k = 302 via VPN, identik dengan domain lama"
-note: "Kartu paralel dari tripay-fe-prod-live (vapay). PENTING: host ini sengaja DNS-only (tidak diproxy Cloudflare) supaya Cloud Armor melihat IP VPN asli — diproxy = semua 403. Cert Google-managed, bukan CF Origin CA. Pelajaran: cert managed HARUS dibuat SETELAH record DNS live, kalau tidak macet PROVISIONING permanen (cert pertama tripay-fe-cert-tripays macet >12 jam karena dibuat sebelum DNS ada; masih ada, ter-detach, menunggu izin hapus). Uji 403 dari luar VPN belum bisa dilakukan dari laptop (VPN-only) — perilaku diasumsikan identik dengan domain lama (konfigurasi IAP/Armor sama). Cutover 2026-12-02 selesai (K-4/K-5): kartu ini kini kanonik."
+note: "Kartu paralel dari tripay-fe-prod-live (vapay). PENTING: host ini sengaja DNS-only (tidak diproxy Cloudflare) supaya Cloud Armor melihat IP VPN asli — diproxy = semua 403. Cert Google-managed, bukan CF Origin CA. Pelajaran: cert managed HARUS dibuat SETELAH record DNS live, kalau tidak macet PROVISIONING permanen (cert pertama tripay-fe-cert-tripays macet >12 jam karena dibuat sebelum DNS ada; didelete 2026-12-02 dengan izin owner). Uji 403 dari luar VPN belum bisa dilakukan dari laptop (VPN-only) — perilaku diasumsikan identik dengan domain lama (konfigurasi IAP/Armor sama). Cutover 2026-12-02 selesai (K-4/K-5): kartu ini kini kanonik."
 check:
   tool: http_probe_status
   args:
