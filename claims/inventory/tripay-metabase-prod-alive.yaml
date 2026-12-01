@@ -1,0 +1,18 @@
+id: tripay-metabase-prod-alive
+service: tripay
+env: production
+claim: "Metabase OSS (read-only BI dashboard atas Atlas tripay production, user DB metabase_ro role read) jalan sebagai 1 deployment di prod-core-cluster namespace metabase, image digest-pinned (bukan :latest), tanpa load balancer (akses hanya kubectl port-forward dari VPN); namespace punya default-deny-ingress + ResourceQuota."
+belief_source: "Live deploy & verifikasi sesi 2026-12-02 (health 200, drift-check tripay baseline identik); manifest = company-deployment-key/production/metabase (commit b9d7c7a)"
+check:
+  tool: k8s_deployments_healthy
+  args:
+    project: tokobuah-production
+    cluster: prod-core-cluster
+    namespace: metabase
+expect:
+  healthy_min: 1
+severity: info
+recheck: 7d
+note: "Manifest & README: company-deployment-key/production/metabase/. User Atlas metabase_ro dibuat via Atlas UI 2026-12-02, role read satu database. Secret K8s hanya MB_ENCRYPTION_SECRET_KEY + MB_SESSION_SECRET_KEY (Secret Manager metabase-encryption-key / metabase-session-key); connection string Mongo TIDAK disimpan di repo maupun Secret Manager."
+created: 2026-12-02
+status: active
