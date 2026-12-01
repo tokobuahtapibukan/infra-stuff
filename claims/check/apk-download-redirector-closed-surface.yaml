@@ -1,0 +1,18 @@
+id: apk-download-redirector-closed-surface
+service: user-site
+env: production
+claim: "Cloud Run service production-apk-download (asia-southeast1) adalah 302-redirector murni: GET /<code> membaca apk-manifest.json tenant lalu redirect ke URL object bucket (tidak streaming file), surface tertutup — unknown path 404 generik, traversal/encoded-path 404 semua, POST/OPTIONS 405, tidak ada debug/metrics/healthz endpoint, header no-store/nosniff/no-referrer, image pinned by digest."
+belief_source: "Red-team probe read-only 2026-12-01 dari sesi rollout APK: GET / → 404 'Not Found'; GET /cinasuper → 302 Location https://storage.googleapis.com/tokobuah-production.firebasestorage.app/assets/apk/cinasuper/Cinasuper-release.apk (mengikuti manifest, buildId 8750bb28); traversal ..%2f, %2e%2e, path ../../, null byte → 404 semua; debug/pprof/, metrics, healthz, env, .env → 404; POST & OPTIONS /cinasuper → 405; anonim listing bucket XML → 403, JSON API → 401. Service env hanya APK_ASSET_BUCKET, SA apk-download@tokobuah-production."
+check:
+  tool: http_probe_status
+  args:
+    url: "https://production-apk-download-1073250730277.asia-southeast1.run.app/cinasuper"
+expect:
+  status: 302
+severity: info
+recheck: 7d
+retry: 2
+flip_note: "Kalau redirector berubah jadi proxy streaming, dapat endpoint baru, atau 302 tidak lagi mengikuti manifest: perbaiki kartu ini dan re-audit surface-nya."
+note: "Temuan pendukung non-deterministik (probe manual 2026-12-01): (1) URL object APK semua tenant publik & path-nya low-entropy (assets/apk/<code>/<Code>-release.apk) — by design untuk end-user, tapi APK tenant yang belum launch juga terjangkau siapa pun yang menebak pola; (2) build lama di assets/apk/<code>/archive/ tetap ter-download langsung (200) — versi stale tidak pernah mati; (3) max-instances cap TERPASANG 2026-12-01: annotation autoscaling.knative.dev/maxScale=2 (revision production-apk-download-00002-l9n, env & image pinned utuh pasca-update, probe 302 sehat) — sebelumnya tanpa cap (default hingga 100 instance); (4) URL alternatif ber-form project-number (production-apk-download-1073250730277.asia-southeast1.run.app) juga valid 200 — keduanya sama service, jangan anggap dua asset berbeda."
+created: 2026-12-01
+status: active
