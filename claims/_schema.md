@@ -59,6 +59,7 @@ gcp_scheduler_jobs_prefix_count        # hitung job Cloud Scheduler per prefix (
 k8s_namespace_labels                   # namespace membawa label tertentu → missing (count)
 gcp_instance_shape                     # VM: status, machine_type, vcpus, memory_mb
 cloudarmor_cloudflare_coverage         # policy Cloud Armor vs api.cloudflare.com/client/v4/ips → missing/extra (subnet-aware)
+gcp_ip_allowlist_refs                  # semua allowlist sebuah IP (Cloud SQL authNet, firewall, Cloud Armor; prefix >= /24) + IP masih di VM
 ```
 
 Kartu juga bisa membawa:

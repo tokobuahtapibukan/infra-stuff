@@ -786,7 +786,63 @@ def chk_gcp_nat_egress_ips(args):
     return out
 
 
+def chk_gcp_ip_allowlist_refs(args):
+    """Semua tempat sebuah IP publik di-allowlist (read-only) di project GCP: authorized network
+    Cloud SQL, sourceRanges firewall VPC, dan rule Cloud Armor global (srcIpRanges + ekspresi CEL).
+    Range yang MENCAKUP IP ikut dihitung bila prefix >= min_prefix (default /24). Opsional `vm` {project, zone, instance}:
+    pastikan IP itu masih natIP VM tsb (+ network tier). Allowlist di luar GCP (Cloudflare WAF,
+    vendor) TIDAK tercakup — catat di note kartu."""
+    import ipaddress
+    ip = ipaddress.ip_address(args["ip"])
+    ip_re = re.compile(re.escape(args["ip"]) + r"(?![\d])")
+
+    min_prefix = int(args.get("min_prefix", 24))  # abaikan range lebar (0.0.0.0/0 dst.) = bukan allowlist
+
+    def covers(r):
+        try:
+            net = ipaddress.ip_network(str(r).strip(), strict=False)
+        except ValueError:
+            return False
+        return net.prefixlen >= min_prefix and ip in net
+
+    def must(d, what):
+        if isinstance(d, dict) and "error" in d:
+            raise CheckError(f"{what}: {str(d['error'].get('message', d['error']))[:150]}")
+        return d
+
+    refs = []
+    for proj in args["projects"]:
+        tag = "prod" if "production" in proj else "stg" if "staging" in proj else proj
+        d = must(api_get(f"https://sqladmin.googleapis.com/v1/projects/{proj}/instances"), f"sql {proj}")
+        for inst in d.get("items", []):
+            nets = ((inst.get("settings") or {}).get("ipConfiguration") or {}).get("authorizedNetworks") or []
+            if any(covers(n.get("value")) for n in nets):
+                refs.append(f"{tag}:sql:{inst['name']}")
+        for fw in compute_list(f"projects/{proj}/global/firewalls"):
+            if any(covers(r) for r in fw.get("sourceRanges") or []):
+                refs.append(f"{tag}:{'fw-deny' if fw.get('denied') else 'fw'}:{fw['name']}")
+        for sp in compute_list(f"projects/{proj}/global/securityPolicies"):
+            for rule in sp.get("rules") or []:
+                m = rule.get("match") or {}
+                srcs = (m.get("config") or {}).get("srcIpRanges") or []
+                expr = (m.get("expr") or {}).get("expression", "")
+                if any(covers(r) for r in srcs) or ip_re.search(expr):
+                    refs.append(f"{tag}:armor:{sp['name']}")
+                    break
+    out = {"refs": ",".join(sorted(set(refs))), "ref_count": len(set(refs))}
+    vm = args.get("vm")
+    if vm:
+        inst = must(api_get(f"https://compute.googleapis.com/compute/v1/projects/{vm['project']}"
+                            f"/zones/{vm['zone']}/instances/{vm['instance']}"), f"vm {vm['instance']}")
+        acs = [ac for ni in inst.get("networkInterfaces") or [] for ac in ni.get("accessConfigs") or []]
+        hit = next((ac for ac in acs if ac.get("natIP") == args["ip"]), None)
+        out["vm_has_ip"] = hit is not None
+        out["vm_network_tier"] = (hit or {}).get("networkTier")
+    return out
+
+
 CHECKS = {
+    "gcp_ip_allowlist_refs": chk_gcp_ip_allowlist_refs,
     "gcp_backend_services_policy": chk_gcp_backend_services_policy,
     "gcp_target_proxies_no_policy": chk_gcp_target_proxies_no_policy,
     "k8s_ingress_status_ip": chk_k8s_ingress_status_ip,
