@@ -1,0 +1,19 @@
+id: tripay-fe-prod-armor-attached
+service: tripay-fe
+env: production
+claim: "Policy Cloud Armor tripay-fe-vpn-allowlist (allow hanya egress VPN 34.2.153.31, 34.1.138.144, 35.219.23.131; default deny 403) terpasang di tepat 1 backend service: tripay-fe-backend"
+belief_source: "Dibuat & diverifikasi live 2026-12-01 (sesi tripay-fe): rules 1000 allow 3 IP VPN, 2147483647 deny(403); backend tripay-fe-backend securityPolicy=tripay-fe-vpn-allowlist."
+note: "Kartu ini cek ATTACHMENT, bukan isi rule. Menambah gateway VPN = update rule 1000 (lihat repo tripay-fe DEPLOY.prod.md 'Access model'). count 0 = Armor lepas -> panel hanya dijaga IAP."
+check:
+  tool: gcp_backend_services_policy
+  args:
+    project: tokobuah-production
+    policy_suffix: tripay-fe-vpn-allowlist
+expect:
+  count: 1
+severity: critical
+recheck: 12h
+retry: 2
+created: 2026-12-01
+last_verified: null
+status: active

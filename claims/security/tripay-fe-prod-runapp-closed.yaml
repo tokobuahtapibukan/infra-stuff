@@ -1,0 +1,18 @@
+id: tripay-fe-prod-runapp-closed
+service: tripay-fe
+env: production
+claim: "URL default Cloud Run tripay-fe production (*.run.app) tertutup (ingress internal-and-cloud-load-balancing), sehingga Cloud Armor + IAP tidak bisa dilewati"
+belief_source: "Live 2026-12-01 (sesi tripay-fe): setelah gcloud run services update --ingress internal-and-cloud-load-balancing, GET run.app/login -> 404"
+note: "Selain 403/404 = jalur samping terbuka (ingress kembali 'all') -> panel admin publik tanpa Armor/IAP. Cek: gcloud run services describe tripay-fe --region asia-southeast1 --format='value(metadata.annotations.\"run.googleapis.com/ingress\")'."
+check:
+  tool: http_probe_status
+  args:
+    url: "https://tripay-fe-1073250730277.asia-southeast1.run.app/login"
+expect:
+  status_in: [403, 404]
+severity: critical
+recheck: 12h
+retry: 2
+created: 2026-12-01
+last_verified: null
+status: active
