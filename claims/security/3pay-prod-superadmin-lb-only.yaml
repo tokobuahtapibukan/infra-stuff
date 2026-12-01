@@ -1,0 +1,18 @@
+id: 3pay-prod-superadmin-lb-only
+service: 3pay-panel
+env: production
+claim: "Cloud Run fe-3pay-superadmin production hanya menerima trafik lewat Load Balancer (ingress internal-and-cloud-load-balancing): URL run.app langsung → 404"
+belief_source: "Diverifikasi 2026-12-01: https://fe-3pay-superadmin-cqo2t5mvqq-as.a.run.app/ → 404; reseller & merchant juga 404 (ingress sama)."
+note: "Kalau jadi 200: ingress dibuka ke 'all' → panel bisa diakses melewati Cloudflare + origin lock. Kembalikan --ingress=internal-and-cloud-load-balancing (izin §1). Reseller/merchant memakai setelan yang sama; kartu ini memantau superadmin (memanggil /v1/admin)."
+check:
+  tool: http_probe_status
+  args:
+    url: "https://fe-3pay-superadmin-cqo2t5mvqq-as.a.run.app/"
+expect:
+  status: 404
+severity: critical
+recheck: 12h
+retry: 2
+created: 2026-12-01
+last_verified: null
+status: active

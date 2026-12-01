@@ -1,0 +1,18 @@
+id: 3pay-admin-vapay-live
+service: 3pay-panel
+env: production
+claim: "Panel 3Pay superadmin production hidup di https://admin.vapay.site (Cloudflare proxied → GCLB panel-3pay-prod-ip 34.111.236.193 → Cloud Run fe-3pay-superadmin) — 200"
+belief_source: "Deploy 2026-12-01 (izin user, fase 1-5): release 3pay-panel-superadmin:1.0.0 dipin digest; probe 200 via Cloudflare, CSP+HSTS ada, login palsu → invalid_credentials dari wl-be prod via ILB 10.20.16.66; akses langsung ke IP LB → 403 (cf-origin-lock-production)."
+note: "Cloud Run ingress internal-and-cloud-load-balancing (run.app 404), Direct VPC egress subnet panel-3pay-egress 10.20.48.64/26, runtime SA sa-3pay-panel-run (tanpa role). 52x = cek LB/NEG/Cloud Run; 403 dari Cloudflare = cek WAF zona vapay.site; 403 dari GFE = origin lock (Cloudflare range). RISIKO DITERIMA owner 2026-12-01: superadmin publik (tanpa allowlist VPN/IAP), hanya login + TOTP; passkey hanya jalan di app.vapay.site (rpID wl-be)."
+check:
+  tool: http_probe_status
+  args:
+    url: "https://admin.vapay.site/"
+expect:
+  status_in: [200, 301, 302, 307, 308]
+severity: critical
+recheck: 12h
+retry: 2
+created: 2026-12-01
+last_verified: null
+status: active

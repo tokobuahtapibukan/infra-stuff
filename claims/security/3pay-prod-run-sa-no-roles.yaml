@@ -1,0 +1,20 @@
+id: 3pay-prod-run-sa-no-roles
+service: 3pay-panel
+env: production
+claim: "Runtime SA sa-3pay-panel-run@tokobuah-production (Cloud Run fe-3pay-superadmin/reseller/merchant) tidak punya role apa pun di level project tokobuah-production"
+belief_source: "Dibuat & diverifikasi 2026-12-01 (izin user): get-iam-policy production → 0 role."
+note: "Least privilege: panel hanya memanggil wl-be via HTTP, tidak butuh API GCP. Hash e3b0c44298fc1c14 = set kosong; drift = ada yang menambah role → review & cabut."
+requires_tools: [gcloud]
+check:
+  tool: iam_policy_hash
+  args:
+    project: tokobuah-production
+    member_contains: "sa-3pay-panel-run@tokobuah-production"
+expect:
+  hash: "e3b0c44298fc1c14"
+severity: warn
+recheck: 24h
+retry: 1
+created: 2026-12-01
+last_verified: null
+status: active
