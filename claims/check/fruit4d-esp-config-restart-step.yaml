@@ -1,0 +1,22 @@
+id: fruit4d-esp-config-restart-step
+service: game-engine
+env: production
+claim: "Deploy config ESP fruit4d yang SUCCESS (gcloud endpoints services deploy / rollout Service Management SUCCESS) TIDAK otomatis diambil ESP sidecar yang jalan — ESP baru fetch config baru setelah podnya di-restart. Karena itu deploy/esp/cloudbuild.yaml WAJIB mempertahankan step rollout restart deployment fruit4d-* SETELAH step deploy-esp (jangan pernah dihapus/dilewati)."
+belief_source: "Verifikasi live 2026-12-01 (sesi api-fruit-lottery): config integrator-bo 2026-12-01r0 ter-deploy, rollout SUCCESS, tapi GET /api/bo/markets/{code}/state tetap 405 selama 12+ menit → restart pod fruit4d-integrator-bo → langsung 401 (config baru ter-load). Rollout image v0.1.5 2026-12-02: set image (otomatis restart pod) → keempat service langsung jawab sesuai config baru (401 sesuai ekspektasi)."
+flip_note: "Kalau mekanisme propagasi config ESP berubah (mis. ESP versi baru auto-refresh), update claim + check kartu ini."
+check:
+  tool: repo_grep_count
+  args:
+    repo: "~/tokobuah/api-fruit-lottery"
+    files: "deploy/esp/cloudbuild.yaml"
+    pattern: "rollout restart|rollout-restart|rollout_restart"
+expect:
+  count_min: 1
+severity: warn
+recheck: 7d
+retry: 2
+local_only: true
+note: "Kartu menjaga PELAJARAN secara struktural: yang dijaga bukan nilai config, tapi keberadaan step restart setelah deploy config di cloudbuild. Deploy config manual (di luar cloudbuild) juga wajib diikuti restart pod deployment terkait — propagasi pasif butuh waktu tak terduga (12+ menit belum cukup). Kata kunci diagnosis: ESP masih perilaku lama padahal deploy SUCCESS → restart pod, bukan deploy ulang."
+created: 2026-12-02
+last_verified: null
+status: active
