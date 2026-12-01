@@ -1,0 +1,18 @@
+id: tripay-prod-api-tripays-public-live
+service: tripay-sc
+env: production
+claim: "https://api.tri-pays.com/healthz menjawab 200 lewat Cloudflare → GKE Ingress 34.120.86.166 → wl-be — host rebrand tri-pays.com, paralel dengan api.vapay.site (Tahap 1 pre-stage, cutover HOST menyusul)"
+belief_source: "Live 2026-12-01: origin cert tripay-origin-tls (SAN tri-pays.com + *.tri-pays.com, exp 2041) ter-attach via ingress; curl via CF edge SNI = 200; openssl s_client SNI api.tri-pays.com menyajikan cert *.tri-pays.com"
+note: "Kartu paralel dari tripay-prod-api-public-live (vapay). 526 = cert GFE belum propagate / salah cert. Origin lock dipantau kartu cloudarmor-prod-gameengine. Cutover (flip HOST) = flip kartu bersamaan."
+check:
+  tool: http_probe_status
+  args:
+    url: "https://api.tri-pays.com/healthz"
+expect:
+  status: 200
+severity: critical
+recheck: 12h
+retry: 2
+created: 2026-12-01
+last_verified: null
+status: active

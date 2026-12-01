@@ -1,0 +1,18 @@
+id: tripay-prod-open-tripays-public-live
+service: tripay-sc
+env: production
+claim: "https://open.tri-pays.com/healthz menjawab 200 lewat Cloudflare → GKE Ingress 34.120.86.166 → wl-open (merchant API) — host rebrand tri-pays.com, paralel dengan open.vapay.site (Tahap 1 pre-stage)"
+belief_source: "Live 2026-12-01: curl via CF edge SNI = 200; cert tripay-origin-tls aktif di target proxy GKE ingress"
+note: "Kartu paralel dari tripay-prod-open-public-live (vapay). backend-pg & merchant memakai open.vapay.site sampai cutover; base URL baru open.tri-pays.com diumumkan saat cutover (runbook K-9)."
+check:
+  tool: http_probe_status
+  args:
+    url: "https://open.tri-pays.com/healthz"
+expect:
+  status: 200
+severity: critical
+recheck: 12h
+retry: 2
+created: 2026-12-01
+last_verified: null
+status: active

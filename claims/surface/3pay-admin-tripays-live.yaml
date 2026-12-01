@@ -1,0 +1,18 @@
+id: 3pay-admin-tripays-live
+service: 3pay-panel
+env: production
+claim: "Panel 3Pay superadmin di https://admin.tri-pays.com (Cloudflare proxied → GCLB 34.111.236.193 → Cloud Run fe-3pay-superadmin) — 200; host rebrand, paralel dengan admin.vapay.site (Tahap 1 pre-stage)"
+belief_source: "Live 2026-12-01: cert tri-pays-origin-panel ter-attach ke thp-3pay-panel, host rule admin.tri-pays.com di um-3pay-panel; curl via CF edge SNI = 200"
+note: "Kartu paralel dari 3pay-admin-vapay-live. Risiko superadmin publik (tanpa allowlist) tetap berlaku di host baru; passkey rpID masih app.vapay.site sampai cutover."
+check:
+  tool: http_probe_status
+  args:
+    url: "https://admin.tri-pays.com/"
+expect:
+  status_in: [200, 301, 302, 307, 308]
+severity: critical
+recheck: 12h
+retry: 2
+created: 2026-12-01
+last_verified: null
+status: active
