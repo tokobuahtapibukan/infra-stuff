@@ -1,7 +1,7 @@
 id: cloudarmor-prod-gameengine
 service: game-engine
 env: production
-claim: "cf-origin-lock-production terpasang di 10 backend (5 game-engine: all, launcher, pg, pp, transactions + 2 amp: build, serve + 3 tripay: be, open, callback)"
+claim: "cf-origin-lock-production terpasang di 13 backend (5 game-engine: all, launcher, pg, pp, transactions + 2 amp: build, serve + 3 tripay: be, open, callback + 3 3pay-panel: merchant, reseller, superadmin)"
 belief_source: "MASTER_INFRA_KNOWLEDGE_BASE.md §14 (5 game-engine) → 2026-11-21: +2 amp (amp-build-service, amp-serve-service) → 2026-12-01: +3 tripay (ingress tripay-ingress, prod-core-cluster ns tripay; direct access to 34.120.86.166 verified 403 on all 5 hosts)"
 note: "2026-12-01: +3 backend panel 3pay (bes-3pay-superadmin/reseller/merchant, Cloud Run via serverless NEG, LB panel-3pay-prod-ip) → 13. 2 backend amp + 3 backend tripay di prod-core-cluster berbagi policy cf-origin-lock-production yang sama dengan 5 backend game-engine di game-cluster. Backend tripay = payment gateway (vapay.site): kalau count turun, cek dulu apakah salah satu backend tripay kehilangan policy (origin terbuka ke publik)."
 check:
