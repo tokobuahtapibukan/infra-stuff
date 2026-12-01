@@ -2,7 +2,7 @@ id: 3pay-app-tripays-live
 service: 3pay-panel
 env: production
 claim: "Panel 3Pay merchant di https://app.tri-pays.com (Cloudflare proxied → GCLB 34.111.236.193 → Cloud Run fe-3pay-merchant) — 200; host rebrand, paralel dengan app.vapay.site (Tahap 1 pre-stage)"
-belief_source: "Live 2026-12-01; cutover 2026-12-02; promosi v1.0.2 pada 2026-12-02 (izin user): release 3pay-panel-merchant:1.0.2 dipin digest (revisi fe-3pay-merchant-00004-8s4), env BE_API_HOSTNAME=api.tri-pays.com, PGA_HOSTNAME=app.tri-pays.com, CLIENT_IP_SOURCE=cloudflare; probe 200 via CF (label v1.0.2), CSP+HSTS ada, login palsu → invalid_credentials dari wl-be prod via ILB 10.20.16.66; run.app → 404; IP LB langsung → 403."
+belief_source: "Live 2026-12-01; cutover 2026-12-02; promosi v1.0.3 pada 2026-12-02 (izin user): release 3pay-panel-merchant:1.0.3 dipin digest (revisi fe-3pay-merchant-00005-mv7), env BE_API_HOSTNAME=api.tri-pays.com, PGA_HOSTNAME=app.tri-pays.com, CLIENT_IP_SOURCE=cloudflare; probe 200 via CF (label v1.0.3), CSP+HSTS ada, login palsu → invalid_credentials dari wl-be prod via ILB 10.20.16.66; run.app → 404; IP LB langsung → 403."
 note: "Cutover 2026-12-02 selesai (K-4/K-5): kartu ini kini kanonik (menggantikan 3pay-app-vapay-live)."
 check:
   tool: http_probe_status
