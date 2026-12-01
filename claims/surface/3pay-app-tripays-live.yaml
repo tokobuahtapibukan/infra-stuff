@@ -3,7 +3,7 @@ service: 3pay-panel
 env: production
 claim: "Panel 3Pay merchant di https://app.tri-pays.com (Cloudflare proxied → GCLB 34.111.236.193 → Cloud Run fe-3pay-merchant) — 200; host rebrand, paralel dengan app.vapay.site (Tahap 1 pre-stage)"
 belief_source: "Live 2026-12-01: cert tri-pays-origin-panel ter-attach ke thp-3pay-panel (2 cert), host rule app.tri-pays.com di um-3pay-panel; curl via CF edge SNI = 200"
-note: "Kartu paralel dari 3pay-app-vapay-live. Env Cloud Run (REQUEST_HOSTNAME/PGA_HOSTNAME) & rpID passkey masih app.vapay.site sampai cutover (runbook K-4/K-5). Header x-hostname yang dikirim BFF tetap app.vapay.site selama HOST wl-be belum di-flip."
+note: "Kartu paralel dari 3pay-app-vapay-live. Env Cloud Run (REQUEST_HOSTNAME/PGA_HOSTNAME) & rpID passkey masih app.vapay.site sampai cutover (runbook K-4/K-5). Header x-hostname yang dikirim BFF tetap app.vapay.site selama HOST wl-be belum di-flip. Cutover 2026-12-02 selesai (K-4/K-5): kartu ini kini kanonik."
 check:
   tool: http_probe_status
   args:

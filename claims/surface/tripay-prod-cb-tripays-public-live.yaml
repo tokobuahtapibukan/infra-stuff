@@ -3,7 +3,7 @@ service: tripay-sc
 env: production
 claim: "https://cb.tri-pays.com/healthz menjawab 200 lewat Cloudflare → GKE Ingress 34.120.86.166 → wl-callback — host rebrand tri-pays.com, paralel dengan cb.vapay.site (Tahap 1 pre-stage)"
 belief_source: "Live 2026-12-01: curl via CF edge SNI = 200; cert tripay-origin-tls aktif di target proxy GKE ingress"
-note: "Kartu paralel dari tripay-prod-cb-public-live (vapay). Callback provider FPR/EXCM masih terdaftar ke cb.vapay.site — update ke cb.tri-pays.com saat cutover (koordinasi provider, lihat runbook K-9)."
+note: "Kartu paralel dari tripay-prod-cb-public-live (vapay). Callback provider FPR/EXCM masih terdaftar ke cb.vapay.site — update ke cb.tri-pays.com saat cutover (koordinasi provider, lihat runbook K-9). Cutover 2026-12-02 selesai (K-4/K-5): kartu ini kini kanonik."
 check:
   tool: http_probe_status
   args:
