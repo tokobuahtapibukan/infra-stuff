@@ -2,8 +2,8 @@ id: 3pay-agent-vapay-live
 service: 3pay-panel
 env: production
 claim: "Panel 3Pay reseller production hidup di https://agent.vapay.site (Cloudflare proxied → GCLB panel-3pay-prod-ip 34.111.236.193 → Cloud Run fe-3pay-reseller) — 200"
-belief_source: "Deploy 2026-12-01 (izin user, fase 1-5): release 3pay-panel-reseller:1.0.0 dipin digest; probe 200 via Cloudflare, CSP+HSTS ada, login palsu → invalid_credentials dari wl-be prod via ILB 10.20.16.66; akses langsung ke IP LB → 403 (cf-origin-lock-production)."
-note: "Cloud Run ingress internal-and-cloud-load-balancing (run.app 404), Direct VPC egress subnet panel-3pay-egress 10.20.48.64/26, runtime SA sa-3pay-panel-run (tanpa role). 52x = cek LB/NEG/Cloud Run; 403 dari Cloudflare = cek WAF zona vapay.site; 403 dari GFE = origin lock (Cloudflare range). "
+belief_source: "Deploy awal 2026-12-01 (1.0.0); promosi 2026-12-01 malam (izin user): release 3pay-panel-reseller:1.0.1 dipin digest (revisi fe-3pay-reseller-00002-r86) + CLIENT_IP_SOURCE=cloudflare; probe 200 via Cloudflare (label v1.0.1), CSP+HSTS ada, login palsu → invalid_credentials dari wl-be prod via ILB 10.20.16.66; akses langsung ke IP LB → 403; run.app → 404."
+note: "Cloud Run ingress internal-and-cloud-load-balancing (run.app 404), Direct VPC egress subnet panel-3pay-egress 10.20.48.64/26, runtime SA sa-3pay-panel-run (tanpa role), env CLIENT_IP_SOURCE=cloudflare (meneruskan cf-connecting-ip + x-client-ip ke wl-be). 52x = cek LB/NEG/Cloud Run; 403 dari Cloudflare = cek WAF zona vapay.site; 403 dari GFE = origin lock (Cloudflare range)."
 check:
   tool: http_probe_status
   args:
