@@ -3,7 +3,7 @@ service: tripay-fe
 env: production
 claim: "Backoffice vendor tripay-fe production https://poweronepay.vapay.site (global external ALB 8.232.49.38) TIDAK pernah langsung menyajikan aplikasi: dari IP VPN -> 302 ke login Google (IAP), dari IP lain -> 403 (Cloud Armor tripay-fe-vpn-allowlist)"
 belief_source: "Live 2026-12-01 (sesi tripay-fe): cert tripay-fe-cert ACTIVE; dari VPN 34.2.153.31 GET / -> 302 accounts.google.com (client tripay-fe-iap); IAP agent punya run.invoker; DNS A poweronepay.vapay.site -> 8.232.49.38 DNS-only."
-note: "Kartu invariant tiga gerbang (VPN -> IAP domain:tokobuah.xyz -> login app). 200 = gerbang JEBOL (IAP/Armor lepas) -> insiden. 302 vs 403 tergantung IP host engine (VPN atau bukan), keduanya sehat. TLS error/000 = cek sertifikat tripay-fe-cert & DNS (harus DNS-only; diproxy Cloudflare -> Armor lihat IP Cloudflare -> semua 403). Cutover 2026-12-02: kanonik di-flip ke tri-pays.com (K-4 GKE HOST + K-5 Cloud Run env); host vapay dipertahankan untuk masa transisi (provider callback & user lama) sampai K-10; kartu pasangan: tripay-fe-prod-tripays-live."
+note: "Kartu invariant tiga gerbang (VPN -> IAP domain:tokobuah.xyz -> login app). 200 = gerbang JEBOL (IAP/Armor lepas) -> insiden. 302 vs 403 tergantung IP host engine (VPN atau bukan), keduanya sehat. TLS error/000 = cek sertifikat tripay-fe-cert & DNS (harus DNS-only; diproxy Cloudflare -> Armor lihat IP Cloudflare -> semua 403). Cutover 2026-12-02: kanonik di-flip ke tri-pays.com (K-4 GKE HOST + K-5 Cloud Run env); host vapay dipertahankan untuk masa transisi (provider callback & user lama) sampai K-10; kartu pasangan: tripay-fe-prod-tripays-live. RETIRED 2026-12-02: record DNS vapay dilepas (cf-vapay-retire.sh), cert/host rule ingress & LB dibersihkan — permukaan ini tidak ada lagi; pengganti: kartu tri-pays."
 check:
   tool: http_probe_status
   args:
@@ -15,4 +15,4 @@ recheck: 12h
 retry: 2
 created: 2026-12-01
 last_verified: null
-status: active
+status: retired
