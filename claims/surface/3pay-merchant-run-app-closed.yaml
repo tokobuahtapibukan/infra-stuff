@@ -1,0 +1,18 @@
+id: 3pay-merchant-run-app-closed
+service: 3pay-panel
+env: production
+claim: "Panel merchant 3Pay production tertutup dari internet: https://fe-3pay-merchant-1073250730277.asia-southeast1.run.app/ = HTTP 404 (ingress internal-and-cloud-load-balancing)."
+belief_source: "Live 2026-12-02: curl = 404; gcloud run services describe fe-3pay-merchant (project tokobuah-production) ingress = internal-and-cloud-load-balancing."
+check:
+  tool: http_probe_status
+  args:
+    url: https://fe-3pay-merchant-1073250730277.asia-southeast1.run.app/
+expect:
+  status: 404
+severity: warn
+recheck: 24h
+retry: 2
+flip_note: "200/302 dari internet = ingress flip ke public. Panel merchant mungkin MEMANG akan dibuka publik suatu saat — kalau itu keputusan sadar, flip kartu ini ke expect 200 dan tambahkan kartu auth/rate-limit; jangan biarkan terbuka tanpa keputusan."
+created: 2026-12-02
+last_verified: null
+status: active

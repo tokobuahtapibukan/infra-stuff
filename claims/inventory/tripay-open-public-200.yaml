@@ -1,0 +1,19 @@
+id: tripay-open-public-200
+service: tripay-sc
+env: production
+claim: "Jalur publik payment gateway hidup: https://open.tri-pays.com/v1/embed dan /health via Cloudflare → backend k8s1-...-tripay-open-service (policy cf-origin-lock-production) → deployment tripay-open (ns tripay, prod-core-cluster) = HTTP 200."
+belief_source: "Live 2026-12-02: curl dari mesin owner = 200/200; gcloud compute backend-services list menunjukkan k8s1-537c311f-tripay-tripay-open-service-80-5593e885 memakai policy cf-origin-lock-production. Domain aktif kini *.tri-pays.com — record vapay.site sudah kosong (cutover berjalan, lihat docs/tripay-domain-change-runbook.md)."
+note: "Domain vapay.site paralel sudah TIDAK resolve (2 Des) — beda dengan rencana 'paralel sampai aba-aba' di runbook; jika ini tidak disengaja, eskalasi ke owner. open/api sengaja di-proxy Cloudflare (orange cloud); poweronepay sengaja DNS-only."
+check:
+  tool: http_probe_status
+  args:
+    url: https://open.tri-pays.com/v1/embed
+expect:
+  status: 200
+severity: critical
+recheck: 12h
+retry: 2
+flip_note: "Non-200 = jalur deposit/merchant publik putus: cek deployment tripay-open (kartu tripay-prod-services-alive), backend service, lalu Cloudflare → origin. Jangan naikkan replika tanpa diagnosis."
+created: 2026-12-02
+last_verified: null
+status: active

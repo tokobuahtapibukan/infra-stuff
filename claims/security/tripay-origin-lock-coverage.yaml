@@ -1,0 +1,20 @@
+id: tripay-origin-lock-coverage
+service: tripay
+env: production
+claim: "6 backend service payment gateway production ter-lock Cloudflare origin (policy cf-origin-lock-production): bes-3pay-merchant, bes-3pay-reseller, bes-3pay-superadmin, k8s1-...-tripay-be-service, k8s1-...-tripay-open-service, k8s1-...-tripay-callback-service — origin tidak bisa dihubungi langsung melewati Cloudflare."
+belief_source: "Live 2026-12-02: gcloud compute backend-services list --project=tokobuah-production — keenam backend tersebut membawa securityPolicy cf-origin-lock-production."
+note: "tripay-fe-backend TIDAK termasuk (memakai tripay-fe-vpn-allowlist, kartu terpisah). Backend baru yang ditambahkan tanpa origin-lock tidak menurunkan count ini — count_min hanya lantai; review names saat ada deploy LB baru."
+check:
+  tool: gcp_backend_services_policy
+  args:
+    project: tokobuah-production
+    policy_suffix: cf-origin-lock-production
+expect:
+  count_min: 6
+severity: warn
+recheck: 12h
+retry: 2
+flip_note: "count turun < 6 = ada backend yang dilepas dari origin-lock (permukaan direct-to-origin terbuka) — cek field names di hasil untuk tahu yang hilang, kembalikan policy, dan selidiki siapa yang melepas."
+created: 2026-12-02
+last_verified: null
+status: active
