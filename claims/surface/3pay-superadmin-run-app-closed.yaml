@@ -1,9 +1,9 @@
 id: 3pay-superadmin-run-app-closed
 service: 3pay-panel
 env: production
-claim: "Panel superadmin 3Pay production TERTUTUP dari internet: https://fe-3pay-superadmin-1073250730277.asia-southeast1.run.app/ = HTTP 404 (ingress internal-and-cloud-load-balancing; hanyareachable via LB bes-3pay-superadmin yang di-lock policy cf-origin-lock-production)."
+claim: "Jalur akses langsung `*.run.app` panel superadmin 3Pay production TERTUTUP: https://fe-3pay-superadmin-1073250730277.asia-southeast1.run.app/ = HTTP 404 (ingress internal-and-cloud-load-balancing). Akses RESMI panel via https://admin.tri-pays.com (Cloudflare → GCLB 34.111.236.193 → bes-3pay-superadmin, origin-lock) — lihat kartu 3pay-admin-tripays-live."
 belief_source: "Live 2026-12-02: curl dari mesin owner = 404; gcloud run services describe fe-3pay-superadmin (project tokobuah-production) ingress = internal-and-cloud-load-balancing; backend-services list: bes-3pay-superadmin memakai cf-origin-lock-production."
-note: "Service dideploy 2026-12-02 10:15 UTC oleh admin@tokobuah.xyz. Pola sama dengan tripay-fe: run.app ditutup, akses via LB."
+note: "Service dideploy 2026-12-02 10:15 UTC oleh admin@tokobuah.xyz. Peran kartu ini: detektor ingress-drift (bypass path), BUKAN klaim panel tertutup — panel sengaja publik via domain resminya (kartu 3pay-admin-tripays-live)."
 check:
   tool: http_probe_status
   args:
@@ -13,7 +13,7 @@ expect:
 severity: critical
 recheck: 12h
 retry: 2
-flip_note: "200/302 dari internet = ingress flip ke public atau routing berubah — panel superadmin terekspos. Eskalasi segera: cek ingress annotation, kembalikan internal-and-cloud-load-balancing (§10: pakai --update-*, bukan --set-*)."
+flip_note: "200/302 dari internet pada `*.run.app` = ingress flip ke public → muncul jalur langsung yang MEMBYPASS Cloudflare (rate limit/WAF) karena origin-lock hanya melindungi LB, bukan run.app. Kembalikan ingress internal-and-cloud-load-balancing (§10: --update-*, bukan --set-*). Catatan: panel itu sendiri sengaja publik via admin.tri-pays.com — yang ini murni detektor bypass-path."
 created: 2026-12-02
 last_verified: null
 status: active

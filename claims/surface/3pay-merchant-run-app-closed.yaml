@@ -1,7 +1,7 @@
 id: 3pay-merchant-run-app-closed
 service: 3pay-panel
 env: production
-claim: "Panel merchant 3Pay production tertutup dari internet: https://fe-3pay-merchant-1073250730277.asia-southeast1.run.app/ = HTTP 404 (ingress internal-and-cloud-load-balancing)."
+claim: "Jalur akses langsung `*.run.app` panel merchant 3Pay production TERTUTUP: https://fe-3pay-merchant-1073250730277.asia-southeast1.run.app/ = HTTP 404 (ingress internal-and-cloud-load-balancing). Akses RESMI panel via https://app.tri-pays.com (Cloudflare → GCLB → bes-3pay-merchant, origin-lock) — lihat kartu 3pay-app-tripays-live."
 belief_source: "Live 2026-12-02: curl = 404; gcloud run services describe fe-3pay-merchant (project tokobuah-production) ingress = internal-and-cloud-load-balancing."
 check:
   tool: http_probe_status
@@ -12,7 +12,7 @@ expect:
 severity: warn
 recheck: 24h
 retry: 2
-flip_note: "200/302 dari internet = ingress flip ke public. Panel merchant mungkin MEMANG akan dibuka publik suatu saat — kalau itu keputusan sadar, flip kartu ini ke expect 200 dan tambahkan kartu auth/rate-limit; jangan biarkan terbuka tanpa keputusan."
+flip_note: "200/302 dari internet pada `*.run.app` = ingress flip ke public → jalur langsung yang MEMBYPASS Cloudflare (origin-lock hanya melindungi LB, bukan run.app). Kembalikan ingress internal-and-cloud-load-balancing (§10: --update-*). Panel sudah publik via app.tri-pays.com — ini murni detektor bypass-path."
 created: 2026-12-02
 last_verified: null
 status: active
