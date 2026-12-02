@@ -1,0 +1,19 @@
+id: ops-bulletin-scripts-in-git
+service: meta
+env: production
+claim: "Semua script bulletin harian ter-track di git: `crawler/scripts/daily_fruit4d_bulletin.py` (commit 0eff16bc) + `kafka-monitor/{daily_game_engine_bulletin,kafka_lag_monitor,mysql_pod_connection_collector}.py` di repo hermes-deploy. Sebelumnya kafka-monitor/* hanya ada di disk VM hermes-agent-host (TANPA git) — risiko hilang permanen jika disk VM rusak."
+belief_source: "Live 2026-12-03: ls VM kafka-monitor (bukan git repo) → file ditarik ke repo hermes-deploy & di-commit. Kartu fix-tracking: kondisi sehat = 3 file .py kafka-monitor ter-track."
+note: "flip_note tidak diperlukan lagi — kondisi sehat adalah kondisi aktif kartu. .env & .bak sengaja TIDAK di-commit (§5). daily_game_engine_bulletin.py.bak_* tetap di VM sebagai backup lokal."
+check:
+  tool: git_ls_files_count
+  args:
+    repo: hermes-deploy
+    pattern: "kafka-monitor/*.py"
+expect:
+  count_min: 3
+severity: warn
+recheck: 7d
+retry: 2
+created: 2026-12-03
+last_verified: null
+status: active
