@@ -1,47 +1,47 @@
 {
- "run_at": "2026-12-02T06:20:03.110007+00:00",
+ "run_at": "2026-12-02T18:30:43.200383+00:00",
  "engine": "drift_engine v1",
- "cards_total": 54,
- "skipped_total": 56,
+ "cards_total": 57,
+ "skipped_total": 60,
  "summary": {
-  "verified": 45,
-  "drifted": 4,
-  "stale": 5,
-  "skipped": 56
+  "verified": 47,
+  "drifted": 3,
+  "stale": 7,
+  "skipped": 60
  },
  "results": [
   {
-   "id": "apk-ci-pipeline-staging-live",
+   "id": "apk-ci-identity-no-content-engine",
    "service": "user-site",
-   "env": "staging",
-   "severity": "info",
-   "claim": "Pipeline APK Cloud Build (cloudbuild-apk.yaml, 5 step: preflight launch.json via GCS, signing via secret apk-ci-signing, build di container builder image AR, apksigner verify + publish plan, upload via publish.tsv/gsutil) berfungsi end-to-end dan mem-publish APK ke bucket asset staging di path stabil assets/apk/<code>/.",
-   "card_file": "claims/check/apk-ci-pipeline-staging-live.yaml",
+   "env": "both",
+   "severity": "warn",
+   "claim": "Pipeline APK Cloud Build membangun identitas tenant TANPA akses content engine: nama dari substitusi _COMPANY_NAME (kirim panel, sumber tabel companies), ikon dari media CMS yang sudah ter-sync di bucket asset (assets/images/<code>/icon/favicon/), dan flavor prod fail-closed (build GAGAL bila nama kosong atau ikon tidak ada).",
+   "card_file": "claims/check/apk-ci-identity-no-content-engine.yaml",
    "status": "STALE",
-   "reason": "error tak terduga: 'field_path'",
+   "reason": "repo tidak ada di host ini: /root/tokobuah/user-site",
    "attempts": 2,
-   "at": "2026-12-02T06:17:03.673571+00:00"
+   "at": "2026-12-02T18:23:37.635354+00:00"
   },
   {
-   "id": "apk-download-url-production-dead-links",
+   "id": "apk-download-redirector-closed-surface",
    "service": "user-site",
    "env": "production",
-   "severity": "warn",
-   "claim": "7 dari 14 service usersite production (asia-southeast1) mem-set env APK_DOWNLOAD_URL menunjuk objek APK yang TIDAK ADA di bucket tokobuah-production.firebasestorage.app \u2014 bubble 'Unduh Aplikasi' tampil ke user tapi link download 404. Tenanta: cinasuper, dutaledak, kinsa1001, omsipit, padi808, tapakhoki, terbangwd. 5 tenant sehat (cinabotak, hambabet, ikn788/bangkithoki-release.apk, rumushoki, terios88), 2 UNSET (buah5758, pengenwd \u2014 pengenwd punya objek APK yatim).",
-   "card_file": "claims/check/apk-download-url-production-dead-links.yaml",
-   "status": "DRIFTED",
+   "severity": "info",
+   "claim": "Cloud Run service production-apk-download (asia-southeast1) adalah 302-redirector murni: GET /<code> membaca apk-manifest.json tenant lalu redirect ke URL object bucket (tidak streaming file), surface tertutup \u2014 unknown path 404 generik, traversal/encoded-path 404 semua, POST/OPTIONS 405, tidak ada debug/metrics/healthz endpoint, header no-store/nosniff/no-referrer, image pinned by digest.",
+   "card_file": "claims/check/apk-download-redirector-closed-surface.yaml",
+   "status": "VERIFIED",
    "expect": {
-    "status": 404
+    "status": 302
    },
    "actual": {
-    "status": 200
+    "status": 302
    },
    "_actual_full": {
-    "status": 200
+    "status": 302
    },
-   "detail": "status: expect 404 got 200",
-   "attempts": 2,
-   "at": "2026-12-02T06:17:24.285065+00:00"
+   "detail": "ok",
+   "attempts": 1,
+   "at": "2026-12-02T18:23:39.905099+00:00"
   },
   {
    "id": "amp-prod-origin-open",
@@ -62,97 +62,107 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:17:24.429186+00:00"
+   "at": "2026-12-02T18:23:40.053283+00:00"
   },
   {
-   "id": "cost-scheduler-not-deployed",
-   "service": "staging-platform",
+   "id": "host-hermes-agent-shape",
+   "service": "meta",
    "env": "staging",
-   "severity": "info",
-   "claim": "Open: staging cost-scheduler (company-deployment-key/cost-scheduler) BELUM dideploy \u2014 0 job Cloud Scheduler 'staging-cost-*' (workflow juga 0). Hanya SA staging-cost-scheduler + custom role stagingCostScheduler yang sudah ada",
-   "card_file": "claims/fix-tracking/cost-scheduler-not-deployed.yaml",
-   "status": "VERIFIED",
-   "expect": {
-    "count": 0
-   },
-   "actual": {
-    "count": 0,
-    "enabled_count": 0,
-    "names": []
-   },
-   "_actual_full": {
-    "count": 0,
-    "enabled_count": 0,
-    "names": []
-   },
-   "detail": "ok",
-   "attempts": 1,
-   "at": "2026-12-02T06:17:27.559328+00:00"
-  },
-  {
-   "id": "staging-url-in-prod-bundle",
-   "service": "user-site",
-   "env": "production",
    "severity": "warn",
-   "claim": "Open finding: JS bundle produksi dutaledak.online masih hardcode 'https://stagingtokobuah.xyz' (fallback canonical/og_url)",
-   "card_file": "claims/fix-tracking/staging-url-in-prod-bundle.yaml",
+   "claim": "VM hermes-agent-host (project tokobuah-staging-499001, zone asia-southeast1-b) RUNNING sebagai e2-standard-2 (2 vCPU, 8GB) \u2014 host untuk container hub & drift.",
+   "card_file": "claims/inventory/host-hermes-agent-shape.yaml",
    "status": "VERIFIED",
    "expect": {
-    "found": true
+    "status": "RUNNING"
    },
    "actual": {
-    "found": true
+    "status": "RUNNING",
+    "machine_type": "e2-standard-2",
+    "vcpus": 2,
+    "memory_mb": 8192,
+    "provisioning_model": "STANDARD"
    },
    "_actual_full": {
-    "found": true,
-    "_chunk": "/_next/static/chunks/1hk86ssaz0j9m.js",
-    "_chunks_scanned": 14
+    "status": "RUNNING",
+    "machine_type": "e2-standard-2",
+    "vcpus": 2,
+    "memory_mb": 8192,
+    "provisioning_model": "STANDARD"
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:17:29.684709+00:00"
+   "at": "2026-12-02T18:23:48.185039+00:00"
   },
   {
-   "id": "lottery-bq-flow-prod",
+   "id": "lottery-bq-flow-staging",
    "service": "lottery",
-   "env": "production",
-   "severity": "info",
-   "claim": "Infra flow lottery fruit4d\u2192BigQuery production terpasang dan live: game-engine-lottery (ns game, cluster game prod) ENABLE_FRUIT4D_MODULE=true, KAFKA_PRODUCER_TOPIC=game-transaction \u2192 resolusi game-transaction-{company} (14 topik company + kinsa1001 lengkap di cluster prod lkc-38r9y82) \u2192 connector lcc-nvy9oqz (RUNNING) \u2192 tokobuah-production.game_reports (14 tabel game_transaction_*_raw + view_all_game_transactions_raw). Pipeline terbukti hidup untuk game lain (PGSOFT 284k row/12j, latest <1 menit saat cek).",
-   "card_file": "claims/inventory/lottery-bq-flow-prod.yaml",
+   "env": "staging",
+   "severity": "warn",
+   "claim": "Transaksi lottery fruit4d mengalir realtime Kafka\u2192BigQuery staging: pod lottery game-engine publish game-transaction-ikndev \u2192 connector lcc-k8g202g \u2192 game_reports.game_transactions_raw (gameCode FRUIT4D_LOTTERY & FRUIT4D_LOTTERY_CUSTOM, providerId 40) \u2014 siklus bet/cashin/refund/rollback_bet lengkap.",
+   "card_file": "claims/inventory/lottery-bq-flow-staging.yaml",
    "status": "STALE",
    "reason": "error tak terduga: [Errno 2] No such file or directory: 'bq'",
    "attempts": 2,
-   "at": "2026-12-02T06:17:49.759355+00:00"
+   "at": "2026-12-02T18:24:08.264796+00:00"
   },
   {
-   "id": "partner-analytics-vm-memory-floor",
-   "service": "partner-analytics",
-   "env": "staging",
+   "id": "prod-db-proxy-vm",
+   "service": "meta",
+   "env": "production",
    "severity": "warn",
-   "claim": "partner-analytics-vm (worker BBIX ingest + MySQL) RUNNING dengan RAM >= 16 GB. Jangan downsize RAM di bawah ini tanpa memangkas innodb_buffer_pool_size + ukur ulang puncak worker",
-   "card_file": "claims/inventory/partner-analytics-vm-memory-floor.yaml",
+   "claim": "VM prod-db-proxy (tokobuah-production, asia-southeast1-b, 10.20.16.5, tanpa IP publik) RUNNING sebagai e2-micro \u2014 HAProxy untuk DB tenant prod (Postgres 5432-5455, MySQL 3306, Redis 6379-6387), proxy GKE API 6443-6445, dan Atlas tripay 1024-1029 untuk akses dev via VPN. Config sumber kebenaran = metadata haproxy-cfg (dimuat boot script)",
+   "card_file": "claims/inventory/prod-db-proxy-vm.yaml",
    "status": "VERIFIED",
    "expect": {
     "status": "RUNNING",
-    "memory_mb_min": 16384
+    "machine_type": "e2-micro"
    },
    "actual": {
     "status": "RUNNING",
-    "machine_type": "e2-highmem-2",
+    "machine_type": "e2-micro",
     "vcpus": 2,
-    "memory_mb": 16384,
+    "memory_mb": 1024,
     "provisioning_model": "STANDARD"
    },
    "_actual_full": {
     "status": "RUNNING",
-    "machine_type": "e2-highmem-2",
+    "machine_type": "e2-micro",
     "vcpus": 2,
-    "memory_mb": 16384,
+    "memory_mb": 1024,
     "provisioning_model": "STANDARD"
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:17:50.142162+00:00"
+   "at": "2026-12-02T18:24:12.799068+00:00"
+  },
+  {
+   "id": "prod-fruit4d-ingress-vm",
+   "service": "game-engine",
+   "env": "production",
+   "severity": "warn",
+   "claim": "VM prod-fruit4d-ingress (project tokobuah-production, zone asia-southeast1-b) RUNNING sebagai e2-micro di production-platform-vpc/client-gke-subnet \u2014 mini reverse-proxy /fruit4d-prod: external IP 34.2.155.172 (static prod-fruit4d-ingress-ip) \u2192 iLB seamless 10.20.16.84. Hardened: tanpa service account/scopes, shielded VM (secure-boot+vtpm+integrity), firewall ingress tcp:80 HANYA dari 34.101.110.121/32 & 34.21.136.141/32 (rule allow-fruit4d-ingress-from-provider-proxy, logging on), SSH hanya via IAP, password auth off, unattended-upgrades on",
+   "card_file": "claims/inventory/prod-fruit4d-ingress-vm.yaml",
+   "status": "VERIFIED",
+   "expect": {
+    "status": "RUNNING"
+   },
+   "actual": {
+    "status": "RUNNING",
+    "machine_type": "e2-micro",
+    "vcpus": 2,
+    "memory_mb": 1024,
+    "provisioning_model": "STANDARD"
+   },
+   "_actual_full": {
+    "status": "RUNNING",
+    "machine_type": "e2-micro",
+    "vcpus": 2,
+    "memory_mb": 1024,
+    "provisioning_model": "STANDARD"
+   },
+   "detail": "ok",
+   "attempts": 1,
+   "at": "2026-12-02T18:24:17.445215+00:00"
   },
   {
    "id": "staging-core-pool-autoscaling-bounds",
@@ -183,172 +193,107 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:17:50.281988+00:00"
+   "at": "2026-12-02T18:24:19.754006+00:00"
   },
   {
-   "id": "staging-tripay-cluster-dead",
-   "service": "tripay",
-   "env": "staging",
-   "severity": "info",
-   "claim": "Cluster staging-tripay-cluster TIDAK ADA (dihapus 2026-11-11; workload ter-konsolidasi ke staging-gke-standard)",
-   "card_file": "claims/inventory/staging-tripay-cluster-dead.yaml",
-   "status": "VERIFIED",
-   "expect": {
-    "exists": false
-   },
-   "actual": {
-    "exists": false,
-    "live_clusters": [
-     "staging-gke-standard"
-    ]
-   },
-   "_actual_full": {
-    "exists": false,
-    "live_clusters": [
-     "staging-gke-standard"
-    ]
-   },
-   "detail": "ok",
-   "attempts": 1,
-   "at": "2026-12-02T06:17:50.903360+00:00"
-  },
-  {
-   "id": "tenant-prod-lbs",
-   "service": "user-site",
-   "env": "production",
-   "severity": "warn",
-   "claim": "Ada persis 13 global HTTP LB tenant prod (nama prefix 'production-': buah5758, cinabotak, cinasuper, dutaledak, hambabet, ikn788, omsipit, padi808, pengenwd, rumushoki, tapakhoki, terbangwd, terios88)",
-   "card_file": "claims/inventory/tenant-prod-lbs.yaml",
-   "status": "VERIFIED",
-   "expect": {
-    "count": 13
-   },
-   "actual": {
-    "count": 13,
-    "names": [
-     "production-buah5758-http-proxy",
-     "production-cinabotak-http-proxy",
-     "production-cinasuper-http-proxy",
-     "production-dutaledak-http-proxy",
-     "production-hambabet-http-proxy",
-     "production-ikn788-http-proxy",
-     "production-kinsa1001-http-proxy",
-     "production-omsipit-http-proxy",
-     "production-padi808-http-proxy",
-     "production-rumushoki-http-proxy",
-     "production-tapakhoki-http-proxy",
-     "production-terbangwd-http-proxy",
-     "production-terios88-http-proxy"
-    ]
-   },
-   "_actual_full": {
-    "count": 13,
-    "names": [
-     "production-buah5758-http-proxy",
-     "production-cinabotak-http-proxy",
-     "production-cinasuper-http-proxy",
-     "production-dutaledak-http-proxy",
-     "production-hambabet-http-proxy",
-     "production-ikn788-http-proxy",
-     "production-kinsa1001-http-proxy",
-     "production-omsipit-http-proxy",
-     "production-padi808-http-proxy",
-     "production-rumushoki-http-proxy",
-     "production-tapakhoki-http-proxy",
-     "production-terbangwd-http-proxy",
-     "production-terios88-http-proxy"
-    ]
-   },
-   "detail": "ok",
-   "attempts": 1,
-   "at": "2026-12-02T06:17:51.328383+00:00"
-  },
-  {
-   "id": "tripay-metabase-prod-alive",
-   "service": "tripay",
-   "env": "production",
-   "severity": "info",
-   "claim": "Metabase OSS (read-only BI dashboard atas Atlas tripay production, user DB metabase_ro role read) jalan sebagai 1 deployment di prod-core-cluster namespace metabase, image digest-pinned (bukan :latest), tanpa load balancer (akses hanya kubectl port-forward dari VPN); namespace punya default-deny-ingress + ResourceQuota.",
-   "card_file": "claims/inventory/tripay-metabase-prod-alive.yaml",
-   "status": "STALE",
-   "reason": "error tak terduga: 'namespaces'",
-   "attempts": 1,
-   "at": "2026-12-02T06:17:51.333565+00:00"
-  },
-  {
-   "id": "artifact-registry-prod-private",
-   "service": "meta",
+   "id": "tripay-open-public-200",
+   "service": "tripay-sc",
    "env": "production",
    "severity": "critical",
-   "claim": "Artifact Registry production (asia-southeast1/tokobuah) tetap PRIVAT: probe anonim /v2/ ditolak (redirect ke auth GCP, bukan 200)",
-   "card_file": "claims/meta/artifact-registry-prod-private.yaml",
+   "claim": "Jalur publik payment gateway hidup: https://open.tri-pays.com/v1/embed dan /health via Cloudflare \u2192 backend k8s1-...-tripay-open-service (policy cf-origin-lock-production) \u2192 deployment tripay-open (ns tripay, prod-core-cluster) = HTTP 200.",
+   "card_file": "claims/inventory/tripay-open-public-200.yaml",
    "status": "VERIFIED",
    "expect": {
-    "header_present": true
+    "status": 200
    },
    "actual": {
-    "header_present": true,
-    "contains": true
+    "status": 200
    },
    "_actual_full": {
-    "header_present": true,
-    "contains": true
+    "status": 200
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:17:51.490875+00:00"
+   "at": "2026-12-02T18:24:22.273604+00:00"
   },
   {
-   "id": "artifact-registry-staging-private",
+   "id": "vpn-dev-egress-ip-allowlist",
+   "service": "meta",
+   "env": "both",
+   "severity": "warn",
+   "claim": "34.2.153.31 (external IP STANDARD tier sg-vpn-gateway-dev-1, konektor OpenVPN CloudConnexa full-tunnel) adalah IP egress tetap user VPN, dan di GCP di-allowlist tepat di 5 tempat: Cloud Armor prod tripay-fe-vpn-allowlist, firewall staging proxy-ssh-allow-trusted, authorized network Cloud SQL staging game-engine-staging / staging-auth-postgresql / staging-postgresql",
+   "card_file": "claims/inventory/vpn-dev-egress-ip-allowlist.yaml",
+   "status": "VERIFIED",
+   "expect": {
+    "refs": "prod:armor:tripay-fe-vpn-allowlist,stg:fw:proxy-ssh-allow-trusted,stg:sql:game-engine-staging,stg:sql:staging-auth-postgresql,stg:sql:staging-postgresql",
+    "ref_count": 5,
+    "vm_has_ip": true,
+    "vm_network_tier": "STANDARD"
+   },
+   "actual": {
+    "refs": "prod:armor:tripay-fe-vpn-allowlist,stg:fw:proxy-ssh-allow-trusted,stg:sql:game-engine-staging,stg:sql:staging-auth-postgresql,stg:sql:staging-postgresql",
+    "ref_count": 5,
+    "vm_has_ip": true,
+    "vm_network_tier": "STANDARD"
+   },
+   "_actual_full": {
+    "refs": "prod:armor:tripay-fe-vpn-allowlist,stg:fw:proxy-ssh-allow-trusted,stg:sql:game-engine-staging,stg:sql:staging-auth-postgresql,stg:sql:staging-postgresql",
+    "ref_count": 5,
+    "vm_has_ip": true,
+    "vm_network_tier": "STANDARD"
+   },
+   "detail": "ok",
+   "attempts": 1,
+   "at": "2026-12-02T18:24:56.160477+00:00"
+  },
+  {
+   "id": "registry-sweep-freshness",
+   "service": "meta",
+   "env": "both",
+   "severity": "warn",
+   "claim": "Dead-man's switch: commit terakhir author 'drift-watchdog' di registry berumur < 30 jam (bukti hub masih menyapu)",
+   "card_file": "claims/meta/registry-sweep-freshness.yaml",
+   "status": "VERIFIED",
+   "expect": {
+    "age_hours_max": 30
+   },
+   "actual": {
+    "age_hours": 12.1,
+    "last_commit": "1796192423"
+   },
+   "_actual_full": {
+    "age_hours": 12.1,
+    "last_commit": "1796192423"
+   },
+   "detail": "ok",
+   "attempts": 1,
+   "at": "2026-12-02T18:24:56.707009+00:00"
+  },
+  {
+   "id": "staging-ssh-firewall-scoped",
    "service": "meta",
    "env": "staging",
    "severity": "warn",
-   "claim": "Artifact Registry staging (asia-southeast2/tokobuah) tetap PRIVAT: probe anonim /v2/ ditolak (redirect ke auth GCP, bukan 200)",
-   "card_file": "claims/meta/artifact-registry-staging-private.yaml",
+   "claim": "Firewall staging terkunci: 3 rule SSH hanya dari VPN gateway + IAP; TIDAK ADA rule RDP",
+   "card_file": "claims/meta/staging-ssh-firewall-scoped.yaml",
    "status": "VERIFIED",
    "expect": {
-    "header_present": true
+    "ssh_sources_ok": true,
+    "rdp_rule_count": 0
    },
    "actual": {
-    "header_present": true,
-    "contains": true
+    "ssh_sources_ok": true,
+    "rdp_rule_count": 0
    },
    "_actual_full": {
-    "header_present": true,
-    "contains": true
+    "ssh_sources_ok": true,
+    "rdp_rule_count": 0,
+    "_detail": [],
+    "_rdp": []
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:17:51.685555+00:00"
-  },
-  {
-   "id": "sentinel-scan-targets-complete",
-   "service": "meta",
-   "env": "production",
-   "severity": "critical",
-   "claim": "Semua global HTTP LB production yang menerima traffic muncul di log http_load_balancer 7 hari terakhir (mekanisme scan 7-day sentinel hub)",
-   "card_file": "claims/meta/sentinel-scan-targets-complete.yaml",
-   "status": "DRIFTED",
-   "expect": {
-    "uncovered": []
-   },
-   "actual": {
-    "uncovered": [
-     "production-kinsa1001-http-forwarding-rule"
-    ],
-    "live_lb_count": 16,
-    "logged_lb_count": 15
-   },
-   "_actual_full": {
-    "uncovered": [
-     "production-kinsa1001-http-forwarding-rule"
-    ],
-    "live_lb_count": 16,
-    "logged_lb_count": 15
-   },
-   "detail": "uncovered: expect [] got ['production-kinsa1001-http-forwarding-rule']",
-   "attempts": 1,
-   "at": "2026-12-02T06:18:12.047439+00:00"
+   "at": "2026-12-02T18:25:21.017629+00:00"
   },
   {
    "id": "3pay-prod-superadmin-lb-only",
@@ -369,7 +314,7 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:18:12.315780+00:00"
+   "at": "2026-12-02T18:25:23.047959+00:00"
   },
   {
    "id": "amp-staging-origin-lock-live",
@@ -390,88 +335,7 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:18:12.499687+00:00"
-  },
-  {
-   "id": "cloudarmor-cf-ranges-prod",
-   "service": "game-engine",
-   "env": "production",
-   "severity": "critical",
-   "claim": "Policy cf-origin-lock-production mengizinkan TEPAT daftar IP proxy Cloudflare resmi: semua range Cloudflare tercakup (missing=0) dan tidak ada range non-Cloudflare (extra=0)",
-   "card_file": "claims/security/cloudarmor-cf-ranges-prod.yaml",
-   "status": "VERIFIED",
-   "expect": {
-    "missing": 0,
-    "extra": 0
-   },
-   "actual": {
-    "missing": 0,
-    "extra": 0
-   },
-   "_actual_full": {
-    "missing": 0,
-    "extra": 0,
-    "_missing": [],
-    "_extra": [],
-    "_cloudflare_etag": "38f79d050aa027e3be3865e495dcc9bc",
-    "_cloudflare_count": 22,
-    "_policy_ranges": 22
-   },
-   "detail": "ok",
-   "attempts": 1,
-   "at": "2026-12-02T06:18:13.322086+00:00"
-  },
-  {
-   "id": "cloudarmor-cf-ranges-staging",
-   "service": "game-engine",
-   "env": "staging",
-   "severity": "critical",
-   "claim": "Policy cf-origin-lock-staging mengizinkan TEPAT daftar IP proxy Cloudflare resmi: missing=0, extra=0",
-   "card_file": "claims/security/cloudarmor-cf-ranges-staging.yaml",
-   "status": "VERIFIED",
-   "expect": {
-    "missing": 0,
-    "extra": 0
-   },
-   "actual": {
-    "missing": 0,
-    "extra": 0
-   },
-   "_actual_full": {
-    "missing": 0,
-    "extra": 0,
-    "_missing": [],
-    "_extra": [],
-    "_cloudflare_etag": "38f79d050aa027e3be3865e495dcc9bc",
-    "_cloudflare_count": 22,
-    "_policy_ranges": 22
-   },
-   "detail": "ok",
-   "attempts": 1,
-   "at": "2026-12-02T06:18:15.229017+00:00"
-  },
-  {
-   "id": "cloudarmor-layer-fact",
-   "service": "meta",
-   "env": "both",
-   "severity": "critical",
-   "claim": "Cloud Armor ter-attach di level BackendService, BUKAN target proxy: 0 target proxy (http/https/ssl/tcp) di kedua project yang punya securityPolicy",
-   "card_file": "claims/security/cloudarmor-layer-fact.yaml",
-   "status": "VERIFIED",
-   "expect": {
-    "with_policy": 0
-   },
-   "actual": {
-    "with_policy": 0,
-    "details": []
-   },
-   "_actual_full": {
-    "with_policy": 0,
-    "details": []
-   },
-   "detail": "ok",
-   "attempts": 1,
-   "at": "2026-12-02T06:18:20.952849+00:00"
+   "at": "2026-12-02T18:25:24.608491+00:00"
   },
   {
    "id": "cloudarmor-prod-gameengine",
@@ -522,7 +386,7 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:18:21.708997+00:00"
+   "at": "2026-12-02T18:25:27.314782+00:00"
   },
   {
    "id": "cloudarmor-staging-eight",
@@ -567,7 +431,7 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:18:22.344231+00:00"
+   "at": "2026-12-02T18:25:30.615154+00:00"
   },
   {
    "id": "cross-tenant-isolation-holds",
@@ -595,7 +459,7 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:18:25.055036+00:00"
+   "at": "2026-12-02T18:25:41.785440+00:00"
   },
   {
    "id": "demobuah-anon-api-css-wcd",
@@ -616,7 +480,7 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:18:25.310095+00:00"
+   "at": "2026-12-02T18:25:44.248807+00:00"
   },
   {
    "id": "demobuah-authapi-metrics-public",
@@ -637,7 +501,7 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:18:25.591846+00:00"
+   "at": "2026-12-02T18:25:46.778937+00:00"
   },
   {
    "id": "demobuah-beapi-metrics-public",
@@ -658,7 +522,7 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:18:25.850101+00:00"
+   "at": "2026-12-02T18:25:49.367670+00:00"
   },
   {
    "id": "gameengine-origin-lock-live",
@@ -679,7 +543,44 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:18:26.054657+00:00"
+   "at": "2026-12-02T18:25:50.903412+00:00"
+  },
+  {
+   "id": "gmp-no-app-metrics-scrape",
+   "service": "meta",
+   "env": "production",
+   "severity": "info",
+   "claim": "Google Managed Prometheus (GMP) di klaster prod (prod-core/game/prod-client) TIDAK men-scrape '/beapi/metrics' maupun '/authapi/metrics'. Config collector GMP hanya berisi ClusterNodeMonitoring cadvisor/kubelet + ClusterPodMonitoring 'gke-managed-dcgm-exporter' dan 'kube-state-metrics' \u2014 tidak ada PodMonitoring app-level untuk endpoint metrics BFF. Karena itu blokir WAF 'tbk_block_metrics' (P0-1, /beapi|/authapi/metrics -> 403) TIDAK memutus observability apa pun.",
+   "card_file": "claims/security/gmp-no-app-metrics-scrape.yaml",
+   "status": "STALE",
+   "reason": "error tak terduga: 'pattern'",
+   "attempts": 2,
+   "at": "2026-12-02T18:26:10.944385+00:00"
+  },
+  {
+   "id": "prod-db-proxy-firewall-sources",
+   "service": "meta",
+   "env": "production",
+   "severity": "critical",
+   "claim": "Sumber yang boleh menjangkau prod-db-proxy (10.20.16.5) tidak melebar: Atlas tripay (tcp:1024-1029, rule allow-vpn-to-tripay-atlas-proxy) hanya dari 2 VM VPN Singapore; DB/Redis (allow-internal-db-redis) hanya dari 4 range yang ada saat audit; SSH hanya dari IAP",
+   "card_file": "claims/security/prod-db-proxy-firewall-sources.yaml",
+   "status": "VERIFIED",
+   "expect": {
+    "ssh_sources_ok": true
+   },
+   "actual": {
+    "ssh_sources_ok": true,
+    "rdp_rule_count": 0
+   },
+   "_actual_full": {
+    "ssh_sources_ok": true,
+    "rdp_rule_count": 0,
+    "_detail": [],
+    "_rdp": []
+   },
+   "detail": "ok",
+   "attempts": 1,
+   "at": "2026-12-02T18:26:14.610464+00:00"
   },
   {
    "id": "prod-egress-ips",
@@ -709,33 +610,43 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:18:26.565974+00:00"
+   "at": "2026-12-02T18:26:19.033392+00:00"
   },
   {
-   "id": "prod-no-rdp-ssh-iap-only",
-   "service": "meta",
-   "env": "production",
+   "id": "sa-companyend-bff-requires-auth",
+   "service": "superadmin",
+   "env": "staging",
    "severity": "critical",
-   "claim": "tokobuah-production: tidak ada firewall rule yang membuka RDP (tcp:3389), dan rule SSH allow-ssh-from-iap hanya dari range IAP 35.235.240.0/20. Rule bawaan network default (ssh/rdp/icmp dari 0.0.0.0/0, internal 10.128.0.0/9) sudah dihapus.",
-   "card_file": "claims/security/prod-no-rdp-ssh-iap-only.yaml",
-   "status": "VERIFIED",
-   "expect": {
-    "ssh_sources_ok": true,
-    "rdp_rule_count": 0
-   },
-   "actual": {
-    "ssh_sources_ok": true,
-    "rdp_rule_count": 0
-   },
-   "_actual_full": {
-    "ssh_sources_ok": true,
-    "rdp_rule_count": 0,
-    "_detail": [],
-    "_rdp": []
-   },
-   "detail": "ok",
-   "attempts": 1,
-   "at": "2026-12-02T06:18:27.079561+00:00"
+   "claim": "Repo superadmin-companyend: TIDAK ADA route BFF yang mem-gate akses dengan 'keberadaan cookie' saja (cookies.get(ACCESS_TOKEN_COOKIE)); semua route API wajib requireAuth (verifikasi JWT via auth-engine /auth/me)",
+   "card_file": "claims/security/sa-companyend-bff-requires-auth.yaml",
+   "status": "STALE",
+   "reason": "repo tidak ada di host ini: /root/tokobuah/superadmin-companyend",
+   "attempts": 2,
+   "at": "2026-12-02T18:26:39.042838+00:00"
+  },
+  {
+   "id": "sa-companyend-cloudbuild-no-tls-bypass",
+   "service": "superadmin",
+   "env": "staging",
+   "severity": "critical",
+   "claim": "Konfigurasi deploy superadmin-companyend (cloudbuild*.yaml) TIDAK menyetel env var NODE_TLS_REJECT_UNAUTHORIZED",
+   "card_file": "claims/security/sa-companyend-cloudbuild-no-tls-bypass.yaml",
+   "status": "STALE",
+   "reason": "repo tidak ada di host ini: /root/tokobuah/superadmin-companyend",
+   "attempts": 2,
+   "at": "2026-12-02T18:26:59.043781+00:00"
+  },
+  {
+   "id": "sa-companyend-no-tls-bypass",
+   "service": "superadmin",
+   "env": "staging+production",
+   "severity": "critical",
+   "claim": "Repo superadmin-companyend: TIDAK ADA penyetelan NODE_TLS_REJECT_UNAUTHORIZED di kode src/** maupun di konfigurasi build/deploy (cloudbuild*.yaml); env var TERNETRALKAN di service staging DAN production",
+   "card_file": "claims/security/sa-companyend-no-tls-bypass.yaml",
+   "status": "STALE",
+   "reason": "repo tidak ada di host ini: /root/tokobuah/superadmin-companyend",
+   "attempts": 2,
+   "at": "2026-12-02T18:27:19.044476+00:00"
   },
   {
    "id": "staging-openapi-and-docs-public",
@@ -756,7 +667,7 @@
    },
    "detail": "status: expect 200 got 404",
    "attempts": 2,
-   "at": "2026-12-02T06:18:47.778759+00:00"
+   "at": "2026-12-02T18:27:44.332433+00:00"
   },
   {
    "id": "staging-payment-mockup-public",
@@ -768,7 +679,7 @@
    "status": "STALE",
    "reason": "curl gagal: 000curl: (35) TLS connect error: error:0A000126:SSL routines::unexpected eof while reading",
    "attempts": 2,
-   "at": "2026-12-02T06:19:08.267022+00:00"
+   "at": "2026-12-02T18:28:08.166541+00:00"
   },
   {
    "id": "tripay-be-internal-prod-restricted",
@@ -793,28 +704,7 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:19:08.895454+00:00"
-  },
-  {
-   "id": "tripay-be-staging-hostname-guard",
-   "service": "tripay",
-   "env": "staging",
-   "severity": "warn",
-   "claim": "wl-be staging (tripay-be.iknstaging.com) menolak request panel tanpa header `hostname: api.tripay-be.iknstaging.com` dengan error 'Wrong domain' (guard di user.strategy.ts, APP_ENV != dev; API_HOSTNAME diturunkan dari env HOST)",
-   "card_file": "claims/security/tripay-be-staging-hostname-guard.yaml",
-   "status": "VERIFIED",
-   "expect": {
-    "value": "Wrong domain"
-   },
-   "actual": {
-    "value": "Wrong domain"
-   },
-   "_actual_full": {
-    "value": "Wrong domain"
-   },
-   "detail": "ok",
-   "attempts": 1,
-   "at": "2026-12-02T06:19:09.535856+00:00"
+   "at": "2026-12-02T18:28:11.395216+00:00"
   },
   {
    "id": "tripay-fe-prod-armor-attached",
@@ -841,7 +731,7 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:19:10.344158+00:00"
+   "at": "2026-12-02T18:28:14.397690+00:00"
   },
   {
    "id": "tripay-fe-prod-runapp-closed",
@@ -865,19 +755,58 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:19:10.715303+00:00"
+   "at": "2026-12-02T18:28:16.895201+00:00"
   },
   {
-   "id": "tripay-metabase-no-secret-tracked",
+   "id": "tripay-origin-lock-coverage",
    "service": "tripay",
    "env": "production",
    "severity": "warn",
-   "claim": "Connection string / password Mongo untuk user read-only Metabase (metabase_ro) TIDAK ter-track di git repo company-deployment-key maupun tripay-sc (nilai hanya dimasukkan sekali di Metabase UI, terenkripsi MB_ENCRYPTION_SECRET_KEY).",
-   "card_file": "claims/security/tripay-metabase-no-secret-tracked.yaml",
-   "status": "STALE",
-   "reason": "repo tidak ada di host ini: company-deployment-key, tripay-sc",
+   "claim": "6 backend service payment gateway production ter-lock Cloudflare origin (policy cf-origin-lock-production): bes-3pay-merchant, bes-3pay-reseller, bes-3pay-superadmin, k8s1-...-tripay-be-service, k8s1-...-tripay-open-service, k8s1-...-tripay-callback-service \u2014 origin tidak bisa dihubungi langsung melewati Cloudflare.",
+   "card_file": "claims/security/tripay-origin-lock-coverage.yaml",
+   "status": "VERIFIED",
+   "expect": {
+    "count_min": 6
+   },
+   "actual": {
+    "count": 13,
+    "names": [
+     "bes-3pay-merchant",
+     "bes-3pay-reseller",
+     "bes-3pay-superadmin",
+     "k8s1-311d3060-game-game-engine-all-service-80-619095bc",
+     "k8s1-311d3060-game-game-engine-launcher-service-80-3ee569f2",
+     "k8s1-311d3060-game-game-engine-pg-service-80-535ddbe6",
+     "k8s1-311d3060-game-game-engine-pp-service-80-6359d5bb",
+     "k8s1-311d3060-game-game-engine-transactions-service-80-8a1c1613",
+     "k8s1-537c311f-amp-amp-build-service-8080-23acb918",
+     "k8s1-537c311f-amp-amp-serve-service-8080-cade2891",
+     "k8s1-537c311f-tripay-tripay-be-service-80-4353176c",
+     "k8s1-537c311f-tripay-tripay-callback-service-80-472a010a",
+     "k8s1-537c311f-tripay-tripay-open-service-80-5593e885"
+    ]
+   },
+   "_actual_full": {
+    "count": 13,
+    "names": [
+     "bes-3pay-merchant",
+     "bes-3pay-reseller",
+     "bes-3pay-superadmin",
+     "k8s1-311d3060-game-game-engine-all-service-80-619095bc",
+     "k8s1-311d3060-game-game-engine-launcher-service-80-3ee569f2",
+     "k8s1-311d3060-game-game-engine-pg-service-80-535ddbe6",
+     "k8s1-311d3060-game-game-engine-pp-service-80-6359d5bb",
+     "k8s1-311d3060-game-game-engine-transactions-service-80-8a1c1613",
+     "k8s1-537c311f-amp-amp-build-service-8080-23acb918",
+     "k8s1-537c311f-amp-amp-serve-service-8080-cade2891",
+     "k8s1-537c311f-tripay-tripay-be-service-80-4353176c",
+     "k8s1-537c311f-tripay-tripay-callback-service-80-472a010a",
+     "k8s1-537c311f-tripay-tripay-open-service-80-5593e885"
+    ]
+   },
+   "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:19:10.716058+00:00"
+   "at": "2026-12-02T18:28:20.225648+00:00"
   },
   {
    "id": "3pay-admin-staging-live",
@@ -904,7 +833,7 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:19:15.644885+00:00"
+   "at": "2026-12-02T18:28:25.685749+00:00"
   },
   {
    "id": "3pay-admin-tripays-live",
@@ -931,7 +860,7 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:19:18.539088+00:00"
+   "at": "2026-12-02T18:28:30.804171+00:00"
   },
   {
    "id": "3pay-agent-tripays-live",
@@ -958,7 +887,7 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:19:22.692621+00:00"
+   "at": "2026-12-02T18:28:34.345884+00:00"
   },
   {
    "id": "3pay-app-tripays-live",
@@ -985,7 +914,28 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:19:26.999698+00:00"
+   "at": "2026-12-02T18:28:39.228608+00:00"
+  },
+  {
+   "id": "3pay-merchant-run-app-closed",
+   "service": "3pay-panel",
+   "env": "production",
+   "severity": "warn",
+   "claim": "Jalur akses langsung `*.run.app` panel merchant 3Pay production TERTUTUP: https://fe-3pay-merchant-1073250730277.asia-southeast1.run.app/ = HTTP 404 (ingress internal-and-cloud-load-balancing). Akses RESMI panel via https://app.tri-pays.com (Cloudflare \u2192 GCLB \u2192 bes-3pay-merchant, origin-lock) \u2014 lihat kartu 3pay-app-tripays-live.",
+   "card_file": "claims/surface/3pay-merchant-run-app-closed.yaml",
+   "status": "VERIFIED",
+   "expect": {
+    "status": 404
+   },
+   "actual": {
+    "status": 404
+   },
+   "_actual_full": {
+    "status": 404
+   },
+   "detail": "ok",
+   "attempts": 1,
+   "at": "2026-12-02T18:28:41.755369+00:00"
   },
   {
    "id": "3pay-merchant-staging-live",
@@ -1012,7 +962,28 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:19:30.265904+00:00"
+   "at": "2026-12-02T18:28:47.172191+00:00"
+  },
+  {
+   "id": "3pay-reseller-run-app-closed",
+   "service": "3pay-panel",
+   "env": "production",
+   "severity": "warn",
+   "claim": "Jalur akses langsung `*.run.app` panel reseller 3Pay production TERTUTUP: https://fe-3pay-reseller-1073250730277.asia-southeast1.run.app/ = HTTP 404 (ingress internal-and-cloud-load-balancing). Akses RESMI panel via https://agent.tri-pays.com (Cloudflare \u2192 GCLB \u2192 bes-3pay-reseller, origin-lock) \u2014 lihat kartu 3pay-agent-tripays-live.",
+   "card_file": "claims/surface/3pay-reseller-run-app-closed.yaml",
+   "status": "VERIFIED",
+   "expect": {
+    "status": 404
+   },
+   "actual": {
+    "status": 404
+   },
+   "_actual_full": {
+    "status": 404
+   },
+   "detail": "ok",
+   "attempts": 1,
+   "at": "2026-12-02T18:28:49.343458+00:00"
   },
   {
    "id": "3pay-reseller-staging-live",
@@ -1039,7 +1010,28 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:19:33.511028+00:00"
+   "at": "2026-12-02T18:28:54.331987+00:00"
+  },
+  {
+   "id": "3pay-superadmin-run-app-closed",
+   "service": "3pay-panel",
+   "env": "production",
+   "severity": "critical",
+   "claim": "Jalur akses langsung `*.run.app` panel superadmin 3Pay production TERTUTUP: https://fe-3pay-superadmin-1073250730277.asia-southeast1.run.app/ = HTTP 404 (ingress internal-and-cloud-load-balancing). Akses RESMI panel via https://admin.tri-pays.com (Cloudflare \u2192 GCLB 34.111.236.193 \u2192 bes-3pay-superadmin, origin-lock) \u2014 lihat kartu 3pay-admin-tripays-live.",
+   "card_file": "claims/surface/3pay-superadmin-run-app-closed.yaml",
+   "status": "VERIFIED",
+   "expect": {
+    "status": 404
+   },
+   "actual": {
+    "status": 404
+   },
+   "_actual_full": {
+    "status": 404
+   },
+   "detail": "ok",
+   "attempts": 1,
+   "at": "2026-12-02T18:28:56.890361+00:00"
   },
   {
    "id": "amp-api-staging-live",
@@ -1060,7 +1052,7 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:19:34.603547+00:00"
+   "at": "2026-12-02T18:28:59.611578+00:00"
   },
   {
    "id": "demobuah-live",
@@ -1083,45 +1075,7 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:19:35.788238+00:00"
-  },
-  {
-   "id": "dutaledak-sibling-live",
-   "service": "user-site",
-   "env": "production",
-   "severity": "info",
-   "claim": "dutaledak.store LIVE di balik Cloudflare dan menyajikan build app yang sama dengan dutaledak.online (domain saudara tenant dutaledak)",
-   "card_file": "claims/surface/dutaledak-sibling-live.yaml",
-   "status": "VERIFIED",
-   "expect": {
-    "sibling_live": true,
-    "same_app": true
-   },
-   "actual": {
-    "sibling_live": true,
-    "same_app": true
-   },
-   "_actual_full": {
-    "sibling_live": true,
-    "same_app": true,
-    "_fingerprint_s": [
-     "0a7740363b4d4863-s.3ji57o093q1kd.woff2",
-     "0c89a48fa5027cee-s.p.2cyn07wtgehh0.woff2",
-     "0da9c7f357bd9d4d-s.1975l3y3401x_.woff2",
-     "14e23f9b59180572-s.0t8ljjjn9wtsx.woff2",
-     "1747e1908d2352d2-s.0sf3h4u8we0x1.woff2"
-    ],
-    "_fingerprint_p": [
-     "0a7740363b4d4863-s.3ji57o093q1kd.woff2",
-     "0c89a48fa5027cee-s.p.2cyn07wtgehh0.woff2",
-     "0da9c7f357bd9d4d-s.1975l3y3401x_.woff2",
-     "14e23f9b59180572-s.0t8ljjjn9wtsx.woff2",
-     "1747e1908d2352d2-s.0sf3h4u8we0x1.woff2"
-    ]
-   },
-   "detail": "ok",
-   "attempts": 1,
-   "at": "2026-12-02T06:19:38.139860+00:00"
+   "at": "2026-12-02T18:29:06.500540+00:00"
   },
   {
    "id": "fruit4d-prod-seamless-route",
@@ -1147,28 +1101,82 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:19:38.391672+00:00"
+   "at": "2026-12-02T18:29:08.073428+00:00"
   },
   {
-   "id": "gcs-level-images-public",
-   "service": "user-site",
-   "env": "production",
-   "severity": "info",
-   "claim": "Image level dari GCS bucket tokobuah-production.firebasestorage.app public-read (by design \u2014 dipakai /beapi/public/levels tanpa auth)",
-   "card_file": "claims/surface/gcs-level-images-public.yaml",
+   "id": "host-libsrt-vuln-usn8764",
+   "service": "meta",
+   "env": "staging",
+   "severity": "warn",
+   "claim": "Stack media/AV pada VM hermes-agent-host (e2-standard-2, zone asia-southeast1-b) TIDAK terinstal: ffmpeg, libsrt1.4-gnutls, libsrtp2-1, gstreamer (bad/libav) & ~80 lib transitif (libavcodec58, libva2, libvdpau1, ocl-icd-libopencl1, dst.) dihapus + autoremoved pada 2026-11-27. CVE-2026-55868/55869 (USN-8764-1, CVSSv4 8.8) tidak lagi punya attack surface di host.",
+   "card_file": "claims/surface/host-libsrt-vuln-usn8764.yaml",
    "status": "VERIFIED",
    "expect": {
-    "status": 200
+    "status": "RUNNING"
    },
    "actual": {
-    "status": 200
+    "status": "RUNNING",
+    "machine_type": "e2-standard-2",
+    "vcpus": 2,
+    "memory_mb": 8192,
+    "provisioning_model": "STANDARD"
    },
    "_actual_full": {
-    "status": 200
+    "status": "RUNNING",
+    "machine_type": "e2-standard-2",
+    "vcpus": 2,
+    "memory_mb": 8192,
+    "provisioning_model": "STANDARD"
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:19:39.109291+00:00"
+   "at": "2026-12-02T18:29:13.376078+00:00"
+  },
+  {
+   "id": "hsts-demobuah",
+   "service": "user-site",
+   "env": "production",
+   "severity": "warn",
+   "claim": "demobuah.online mengirim header HSTS (preload) \u2014 proteksi downgrade TLS tetap aktif",
+   "card_file": "claims/surface/hsts-demobuah.yaml",
+   "status": "VERIFIED",
+   "expect": {
+    "header_present": true
+   },
+   "actual": {
+    "header_present": true,
+    "contains": true
+   },
+   "_actual_full": {
+    "header_present": true,
+    "contains": true
+   },
+   "detail": "ok",
+   "attempts": 1,
+   "at": "2026-12-02T18:29:20.763168+00:00"
+  },
+  {
+   "id": "hsts-dutaledak",
+   "service": "user-site",
+   "env": "production",
+   "severity": "warn",
+   "claim": "dutaledak.online mengirim header HSTS (preload) \u2014 proteksi downgrade TLS tetap aktif",
+   "card_file": "claims/surface/hsts-dutaledak.yaml",
+   "status": "VERIFIED",
+   "expect": {
+    "header_present": true
+   },
+   "actual": {
+    "header_present": true,
+    "contains": true
+   },
+   "_actual_full": {
+    "header_present": true,
+    "contains": true
+   },
+   "detail": "ok",
+   "attempts": 1,
+   "at": "2026-12-02T18:29:27.166095+00:00"
   },
   {
    "id": "maintenance-off-demobuah",
@@ -1189,7 +1197,7 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:19:40.050722+00:00"
+   "at": "2026-12-02T18:29:30.106928+00:00"
   },
   {
    "id": "maintenance-off-dutaledak",
@@ -1210,7 +1218,7 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:19:40.880724+00:00"
+   "at": "2026-12-02T18:29:32.770418+00:00"
   },
   {
    "id": "partner-portal-domain-live",
@@ -1237,7 +1245,7 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:19:41.205806+00:00"
+   "at": "2026-12-02T18:29:41.339003+00:00"
   },
   {
    "id": "tripay-fe-prod-tripays-live",
@@ -1261,7 +1269,7 @@
    },
    "detail": "status: expect salah satu [302, 200], got 403",
    "attempts": 2,
-   "at": "2026-12-02T06:20:01.849915+00:00"
+   "at": "2026-12-02T18:30:06.718553+00:00"
   },
   {
    "id": "tripay-fe-staging-live",
@@ -1284,7 +1292,28 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:20:02.102087+00:00"
+   "at": "2026-12-02T18:30:08.865761+00:00"
+  },
+  {
+   "id": "tripay-fe-vpn-gate-probe",
+   "service": "tripay-fe",
+   "env": "production",
+   "severity": "warn",
+   "claim": "Rantai akses admin panel tripay-fe hidup: DNS poweronepay.tri-pays.com (DNS-only) \u2192 global ALB 8.232.49.38 \u2192 Cloud Armor tripay-fe-vpn-allowlist \u2192 IAP \u2192 Cloud Run tripay-fe. Dari vantage yang IP-nya di rule 1000, GET / = 302 (redirect IAP); dari luar allowlist = 403.",
+   "card_file": "claims/surface/tripay-fe-vpn-gate-probe.yaml",
+   "status": "DRIFTED",
+   "expect": {
+    "status": 302
+   },
+   "actual": {
+    "status": 403
+   },
+   "_actual_full": {
+    "status": 403
+   },
+   "detail": "status: expect 302 got 403",
+   "attempts": 2,
+   "at": "2026-12-02T18:30:34.190571+00:00"
   },
   {
    "id": "tripay-prod-api-tripays-public-live",
@@ -1305,7 +1334,7 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:20:02.380887+00:00"
+   "at": "2026-12-02T18:30:37.457872+00:00"
   },
   {
    "id": "tripay-prod-cb-tripays-public-live",
@@ -1326,7 +1355,7 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:20:02.703984+00:00"
+   "at": "2026-12-02T18:30:40.293062+00:00"
   },
   {
    "id": "tripay-prod-open-tripays-public-live",
@@ -1347,22 +1376,24 @@
    },
    "detail": "ok",
    "attempts": 1,
-   "at": "2026-12-02T06:20:03.109877+00:00"
+   "at": "2026-12-02T18:30:43.191055+00:00"
   }
  ],
  "skipped": [
-  "apk-ci-identity-no-content-engine",
-  "apk-download-redirector-closed-surface",
+  "apk-ci-pipeline-staging-live",
+  "apk-download-url-production-dead-links",
   "fruit4d-esp-config-restart-step",
   "fruit4d-prod-secret-derivation",
   "amp-base-image-policy",
   "amp-repos-no-secret-tracked",
   "core-repos-no-secret-tracked",
+  "cost-scheduler-not-deployed",
   "gocrypto-x-lag",
   "gonet-x-lag",
   "no-latest-in-cdk",
   "node20-eol-dockerfiles",
   "p0-secret-yaml-tracked",
+  "staging-url-in-prod-bundle",
   "tripay-fe-base-image-policy",
   "tripay-fe-no-secret-tracked",
   "tripay-sc-secrets-tracked",
@@ -1372,40 +1403,42 @@
   "fruit4d-prod-services-alive",
   "game-cluster-services-alive",
   "gameengine-gclb-ip",
-  "host-hermes-agent-shape",
-  "lottery-bq-flow-staging",
-  "prod-db-proxy-vm",
-  "prod-fruit4d-ingress-vm",
+  "lottery-bq-flow-prod",
+  "partner-analytics-vm-memory-floor",
   "staging-billing-namespace-labels",
+  "staging-tripay-cluster-dead",
   "tenant-internal-lb-labelled",
   "tenant-internal-lb-pinned",
+  "tenant-prod-lbs",
   "tenant-registry-prod-alive",
   "tenant-registry-staging-alive",
+  "tripay-metabase-prod-alive",
   "tripay-prod-services-alive",
   "tripay-staging-services-alive",
-  "vpn-dev-egress-ip-allowlist",
   "amp-owner-runbook",
+  "artifact-registry-prod-private",
+  "artifact-registry-staging-private",
   "domain-engine-owner-runbook",
   "hub-sa-roles-prod",
   "hub-sa-roles-staging",
-  "registry-sweep-freshness",
-  "staging-ssh-firewall-scoped",
+  "sentinel-scan-targets-complete",
   "3pay-cloudbuild-sa-roles-staging",
   "3pay-panel-no-secret-tracked",
   "3pay-panel-run-sa-no-roles",
   "3pay-prod-run-sa-no-roles",
   "3pay-release-sa-no-prod-project-roles",
   "3pay-release-sa-roles",
+  "cloudarmor-cf-ranges-prod",
+  "cloudarmor-cf-ranges-staging",
+  "cloudarmor-layer-fact",
   "domain-engine-no-entrypoint-put",
-  "gmp-no-app-metrics-scrape",
-  "prod-db-proxy-firewall-sources",
-  "sa-companyend-bff-requires-auth",
-  "sa-companyend-cloudbuild-no-tls-bypass",
-  "sa-companyend-no-tls-bypass",
+  "prod-no-rdp-ssh-iap-only",
   "tripay-be-internal-lb-restricted",
   "tripay-be-prod-internal-lb-restricted",
-  "host-libsrt-vuln-usn8764",
-  "hsts-demobuah",
-  "hsts-dutaledak"
+  "tripay-be-staging-hostname-guard",
+  "tripay-metabase-no-secret-tracked",
+  "tripay-sc-no-secret-tracked",
+  "dutaledak-sibling-live",
+  "gcs-level-images-public"
  ]
 }
