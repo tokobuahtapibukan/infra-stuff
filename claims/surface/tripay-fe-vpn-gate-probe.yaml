@@ -3,7 +3,7 @@ service: tripay-fe
 env: production
 claim: "Rantai akses admin panel tripay-fe hidup: DNS poweronepay.tri-pays.com (DNS-only) → global ALB 8.232.49.38 → Cloud Armor tripay-fe-vpn-allowlist → IAP → Cloud Run tripay-fe. Dari vantage yang IP-nya di rule 1000, GET / = 302 (redirect IAP); dari luar allowlist = 403."
 belief_source: "Live 2026-12-02: curl dari egress VPN 34.2.153.31 (allowlisted) = 302; dig A = 8.232.49.38 (bukan IP Cloudflare, DNS-only sesuai DEPLOY.prod.md). Model akses 3 gate: VPN → IAP → app login (DEPLOY.prod.md sejak 2026-12-01)."
-note: "IP ke-3 di rule 1000 (35.219.23.131) diduga egress hub engine — BELUM dikonfirmasi. Kalau engine ternyata TIDAK allowlisted, kartu ini akan FAIL 403 saat sweep pertama: cek dulu egress engine, lalu flip expect ke 403 (dan kartu kehilangan kemampuan mendeteksi LB down dari sisi dalam)."
+note: "IP rule 1000 teridentifikasi penuh (2026-12-02): 2 IP VPN Singapore + 35.219.23.131 = jkt-vpn-gateway-ip (VM jkt-vpn-gateway, asia-southeast2-a, project tokobuah-staging-499001) = VPN profil Jakarta. Semuanya egress developer — engine TIDAK allowlisted (egress engine: VM hub 34.87.88.43 / NAT staging 34.21.205.254), jadi probe dari engine diperkirakan 403."
 check:
   tool: http_probe_status
   args:
@@ -13,7 +13,7 @@ expect:
 severity: warn
 recheck: 12h
 retry: 2
-flip_note: "(1) FAIL pertama → bedakan penyebab: 403 dari vantage allowlisted = IP engine lepas dari rule 1000 (fix allowlist, jangan flip); 5xx/TLS = LB/backend sakit (eskalasi); 200 dari vantage TIDAK allowlisted = allowlist bocor → critical. (2) Deteksi 'dari luar harus 403' butuh vantage eksternal — backlog engine."
+flip_note: "Engine TIDAK allowlisted → expect 403 lebih tepat; pada sweep pertama, kalau hasil 403 konsisten flip expect ke 403 (maka kartu mendeteksi: 302/200 dari engine = allowlist bocor → critical). 5xx/TLS = LB/backend sakit (eskalasi). Deteksi 'dari vantage allowlisted harus 302' butuh vantage dalam (VPN dev) — manual/backlog."
 created: 2026-12-02
 last_verified: null
 status: active

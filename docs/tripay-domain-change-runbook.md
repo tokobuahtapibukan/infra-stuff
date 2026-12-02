@@ -4,6 +4,13 @@
 > Pola runbook ini berlaku untuk **kasus ganti domain berikutnya juga** — ganti nilai domain,
 > strukturnya sama.
 >
+> **STATUS 2026-12-02 — cutover SUDAH terjadi**: domain aktif kini `*.tri-pays.com`
+> (`poweronepay` DNS-only → ALB `8.232.49.38`; `open`/`api` proxied Cloudflare). Record
+> `vapay.site` dikosongkan secara disengaja (konfirmasi owner; diverifikasi bersih 2026-12-02
+> — 8 subdomain A/AAAA kosong, hanya NS zone tersisa di Cloudflare, zone belum dihapus).
+> Bagian "vapay.site tetap hidup paralel" di bawah sudah tidak berlaku; pola runbook tetap
+> berlaku untuk kasus ganti domain berikutnya.
+>
 > Keputusan owner (2026-12-01):
 > - **`vapay.site` tetap hidup paralel** sampai aba-aba cutover owner (bukan cutover keras).
 > - Zone `tri-pays.com` **sudah aktif di akun Cloudflare owner** (dipindah dari akun lain;

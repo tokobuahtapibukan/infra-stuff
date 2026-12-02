@@ -20,11 +20,16 @@
 | 7 | **Spike kegagalan verifikasi signature callback** (`tripay-callback`) | Spike = percobaan forgery notifikasi deposit atau vendor config drift — pola F1 CRITICAL mockup staging jangan terulang di production | `log_error_rate` (Cloud Logging query per interval, threshold) |
 | 8 | **Probe eksternal "dari luar harus 403"** untuk poweronepay | Kartu `tripay-fe-vpn-gate-probe` berjalan dari vantage internal; deteksi allowlist bocor butuh vantage di luar allowlist | vantage eksternal (VM non-allowlisted / probe service publik) |
 
-## Anomali tercatat saat verifikasi (2026-12-02)
+## Klarifikasi anomali (2026-12-02)
 
-- Record DNS `vapay.site` (`poweronepay`, `open`) sudah KOSONG — runbook
-  `docs/tripay-domain-change-runbook.md` menyebut `vapay.site` "tetap hidup paralel sampai
-  aba-aba cutover owner". Jika penghapusan ini tidak disengaja → eskalasi ke owner (repo
-  `company-deployment-key`, file deploy + Cloudflare zone `vapay.site`, owner: DevOps).
-- IP ke-3 Cloud Armor rule 1000 (`35.219.23.131`) belum terkonfirmasi pemiliknya — diduga
-  egress hub; konfirmasi sebelum mengandalkan `tripay-fe-vpn-gate-probe`.
+- **`vapay.site` dikosongkan = disengaja (konfirmasi owner)**. Diverifikasi bersih 2026-12-02:
+  8 subdomain (apex, www, poweronepay, open, api, sandbox-open, app, admin) A/AAAA semuanya
+  kosong; yang tersisa hanya NS zone di Cloudflare (zone masih parkir, tidak dihapus).
+  Domain aktif kini `*.tri-pays.com`. Runbook `docs/tripay-domain-change-runbook.md`
+  sudah di-update dengan status cutover.
+- **`35.219.23.131` teridentifikasi**: static IP `jkt-vpn-gateway-ip`, IN_USE oleh VM
+  `jkt-vpn-gateway` (asia-southeast2-a, project `tokobuah-staging-499001`) = egress gateway
+  VPN **profil Jakarta** (self-managed). Jadi rule 1000 = 2 IP VPN Singapore + 1 IP VPN
+  Jakarta, semuanya egress developer — bukan IP hub/engine. Implikasi kartu
+  `tripay-fe-vpn-gate-probe`: egress engine (VM hub `34.87.88.43` / NAT staging
+  `34.21.205.254`) TIDAK ada di allowlist → probe dari engine kemungkinan besar 403.
