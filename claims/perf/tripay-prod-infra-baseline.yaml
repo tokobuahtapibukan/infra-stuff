@@ -1,0 +1,35 @@
+id: tripay-prod-infra-baseline
+service: tripay
+env: production
+claim: "Resource envelope tripay production terjaga: memory peak 48 jam per container (be ~294MB, open ~233MB, callback ~188MB dari limit 1Gi; cron ~181MB dari limit 2Gi) dan Cloud NAT asia-southeast1 allocated ports peak ~24.9k dari limit 64k per VM."
+belief_source: "Live 2026-12-03 via Monitoring API (48 jam window): kubernetes.io/container/memory/used_bytes ALIGN_MAX + router.googleapis.com/nat/allocated_ports. Baseline ini dasar 5 alert policy infra yang dibuat 3 Des 2026 (memory >80% limit, CPU >80%, LB p95 >2s, Cloud Run p95 >3s, NAT >50k)."
+check:
+  tool: gcp_monitoring_metric_max
+  args:
+    project: tokobuah-production
+    hours: 48
+    metrics:
+      - key: mem_be_max
+        filter: 'metric.type="kubernetes.io/container/memory/used_bytes" AND resource.type="k8s_container" AND resource.labels.namespace_name="tripay" AND resource.labels.cluster_name="prod-core-cluster" AND resource.labels.container_name="tripay-be"'
+      - key: mem_open_max
+        filter: 'metric.type="kubernetes.io/container/memory/used_bytes" AND resource.type="k8s_container" AND resource.labels.namespace_name="tripay" AND resource.labels.cluster_name="prod-core-cluster" AND resource.labels.container_name="tripay-open"'
+      - key: mem_callback_max
+        filter: 'metric.type="kubernetes.io/container/memory/used_bytes" AND resource.type="k8s_container" AND resource.labels.namespace_name="tripay" AND resource.labels.cluster_name="prod-core-cluster" AND resource.labels.container_name="tripay-callback"'
+      - key: mem_cron_max
+        filter: 'metric.type="kubernetes.io/container/memory/used_bytes" AND resource.type="k8s_container" AND resource.labels.namespace_name="tripay" AND resource.labels.cluster_name="prod-core-cluster" AND resource.labels.container_name="tripay-cron"'
+      - key: nat_ports_max
+        filter: 'metric.type="router.googleapis.com/nat/allocated_ports" AND resource.type="nat_gateway" AND resource.labels.region="asia-southeast1"'
+expect:
+  mem_be_max_max: 629145600        # 600MiB (~2x baseline 294MB) — sinyal awal sebelum alert 800MB
+  mem_open_max_max: 629145600
+  mem_callback_max_max: 629145600
+  mem_cron_max_max: 1073741824     # 1GiB (setengah limit 2Gi)
+  nat_ports_max_max: 40000         # baseline ~24.9k, alert 50k — kartu lebih dulu
+severity: warn
+recheck: 24h
+retry: 2
+flip_note: "Envelope ini berbasis traffic awal go-live (callback ~90/hari). Saat traffic payment naik signifikan, naikkan envelope mengikuti baseline baru — JANGAN sampai kartu bunyi rutin (itu kerja alert real-time). Latency LB p95 sengaja TIDAK masuk kartu: baseline p95 per jam spike sampai 2263ms (jam 13-15 UTC, berulang 2 hari) — terlalu spiky untuk window 48 jam; alert policy 2s/10-menit yang menjaga."
+note: "Spike p95 13-15 UTC berulang 2 hari berturut-turut = pola periodik yang diduga dari tripay-cron — cek di sana dulu kalau alert latency bunyi di jam serupa."
+created: 2026-12-03
+last_verified: null
+status: active

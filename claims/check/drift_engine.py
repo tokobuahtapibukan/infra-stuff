@@ -786,6 +786,45 @@ def chk_gcp_nat_egress_ips(args):
     return out
 
 
+def chk_gcp_monitoring_metric_max(args):
+    """Cloud Monitoring (read-only): nilai MAX metric dalam window `hours` terakhir.
+    Untuk baseline/per-envelope resource: memory container, NAT allocated ports, dst.
+    `metrics` = list of {key, filter, aligner? (default ALIGN_MAX), hours? (default args.hours)}.
+    Alignment 3600s per series, lalu max lintas series. Nilai dari distributionValue.mean,
+    doubleValue, atau int64Value (string→float) — mana yang ada.
+    Return {<key>: <max float>} — dipasangkan dengan expect '<key>_max' (batas atas)."""
+    from datetime import datetime, timedelta, timezone
+    from urllib.parse import quote
+    proj = args["project"]
+    default_hours = int(args.get("hours", 48))
+    out = {}
+    for m in args["metrics"]:
+        hours = int(m.get("hours", default_hours))
+        aligner = m.get("aligner", "ALIGN_MAX")
+        end = datetime.now(timezone.utc)
+        start = end - timedelta(hours=hours)
+        url = (f"https://monitoring.googleapis.com/v3/projects/{proj}/timeSeries"
+               f"?interval.startTime={start:%Y-%m-%dT%H:%M:%SZ}&interval.endTime={end:%Y-%m-%dT%H:%M:%SZ}"
+               f"&filter={quote(m['filter'])}"
+               f"&aggregation.alignmentPeriod=3600s&aggregation.perSeriesAligner={aligner}")
+        d = api_get(url)
+        if "error" in d:
+            raise CheckError(f"metric {m['key']}: {str(d['error'].get('message', d['error']))[:150]}")
+        vals = []
+        for s in d.get("timeSeries") or []:
+            for p in s.get("points") or []:
+                v = p.get("value") or {}
+                raw = v.get("doubleValue")
+                if raw is None:
+                    raw = v.get("int64Value")
+                if raw is None:
+                    raw = (v.get("distributionValue") or {}).get("mean")
+                if raw is not None:
+                    vals.append(float(raw))
+        out[m["key"]] = max(vals) if vals else None
+    return out
+
+
 def chk_gcp_ip_allowlist_refs(args):
     """Semua tempat sebuah IP publik di-allowlist (read-only) di project GCP: authorized network
     Cloud SQL, sourceRanges firewall VPC, dan rule Cloud Armor global (srcIpRanges + ekspresi CEL).
@@ -871,6 +910,7 @@ CHECKS = {
     "bq_query_count": chk_bq_query_count,
     "gcp_vm_os_health": chk_gcp_vm_os_health,
     "gcp_nat_egress_ips": chk_gcp_nat_egress_ips,
+    "gcp_monitoring_metric_max": chk_gcp_monitoring_metric_max,
 }
 
 
