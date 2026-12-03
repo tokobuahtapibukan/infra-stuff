@@ -1,9 +1,9 @@
 id: ops-bulletin-cron-chain
 service: meta
 env: production
-claim: "Rantai bulletin harian pagi: cron VM hermes-agent-host (project tokobuah-staging-499001) — Game Engine bulletin 08:00 WIB (`0 1 * * *`) + export CSV error reconcile; Fruit4D bulletin 08:02 WIB (`2 1 * * *`); agentic-hub ops_bulletin 08:00 WIB (scheduler container, deterministic 0-LLM). Ketiganya via @tokobuah_crawler_bot / hub bot ke grup `It tok` (-1003992607433)."
-belief_source: "Live 2026-12-03: crontab VM + pembacaan kode daily_game_engine_bulletin.py & daily_fruit4d_bulletin.py; bulletin Fruit4D terkirim perdana (message_id 19422/19423). Dibangun agent antigravity; hub ops_bulletin dibangun agent opencode (commit a53701e)."
-note: "Script cron di-verify masuk git (lihat kartu ops-bulletin-scripts-in-git). Jam 08:02 sengaja offset 2 menit untuk hindari tabrakan auth-lock gcloud & rate-limit Telegram. Jika crontab berubah/m hilang, kartu ini drift → cek crontab VM."
+claim: "Rantai bulletin harian pagi: cron VM hermes-agent-host (project tokobuah-staging-499001) — Game Engine bulletin + CSV error reconcile 08:05 WIB (`5 1 * * *`, teks & CSV ke Topic 3073 'error ge - reconcile and ballance'); Fruit4D bulletin 08:07 WIB (`7 1 * * *`, Topic 3073); agentic-hub ops_bulletin 08:00 WIB (scheduler container, deterministic 0-LLM). Semua via @tokobuah_crawler_bot ke grup `It tok` (-1003992607433)."
+belief_source: "Live 2026-12-03: crontab VM + pembacaan kode daily_game_engine_bulletin.py & daily_fruit4d_bulletin.py; bulletin game engine verifikasi live ke Topic 3073 (message_id 19441) setelah fix key TELEGRAM_BULLETIN_THREAD_ID (dulu bentrok 3659 milik lag-monitor, commit 0063b1eb)."
+note: "Script cron di-verify masuk git (lihat kartu ops-bulletin-scripts-in-git). Jam 08:05/08:07 = jeda setelah ops_bulletin hub 08:00 untuk hindari tabrakan auth-lock gcloud & rate-limit Telegram. Bulletin game engine pakai key sendiri (TELEGRAM_BULLETIN_THREAD_ID) agar tidak menyeret alert lag-monitor di Topic 3659."
 check:
   tool: repo_grep_count
   args:
