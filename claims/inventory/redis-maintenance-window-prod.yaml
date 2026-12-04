@@ -1,0 +1,23 @@
+id: redis-maintenance-window-prod
+service: all
+env: production
+claim: "Semua 7 instance Memorystore Redis di tokobuah-production memakai weekly maintenance window FRIDAY 19:00 UTC (= Sabtu 02:00-03:00 WIB) — kendali waktu maintenance wajib Google (5-18 Des 2026) ada di kita, bukan dijadwalkan Google sembarangan."
+belief_source: "Live 2026-12-04: set window via gcloud redis instances update ×7 + verifikasi describe; latar = notifikasi resmi Google (email 3 Des 2026): maintenance wajib fleet-wide 5-18 Des, tidak bisa ditunda, tanpa notifikasi ulang. Runbook: docs/redis-maintenance-runbook.md"
+check:
+  tool: gcp_redis_maintenance_window
+  args:
+    project: tokobuah-production
+    region: asia-southeast1
+    expected_day: FRIDAY
+    expected_hour: 19
+expect:
+  instance_count_min: 7
+  all_match: true
+severity: warn
+recheck: 24h
+retry: 2
+flip_note: "Kalau ada instance baru ditambahkan tanpa window, all_match=false -> set window yang sama (command di runbook). Setelah periode maintenance wajib Google berlalu (18 Des) kartu tetap relevan: window memastikan maintenance berikutnya juga di jam sepi."
+note: "RDB snapshot 1 jam aktif di prod-ipwhitelist-redis & prod-auth-redis (+ prod-game-queue-redis sejak lebih awal). BASIC tier = restart penuh saat maintenance, ~1-3 menit, client reconnect sendiri. Whitelist-engine fail-open saat Redis kosong (dari kode) - restore path ada di runbook."
+created: 2026-12-04
+last_verified: null
+status: active

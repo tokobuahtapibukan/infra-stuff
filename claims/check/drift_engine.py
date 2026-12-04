@@ -825,6 +825,31 @@ def chk_gcp_monitoring_metric_max(args):
     return out
 
 
+def chk_gcp_redis_maintenance_window(args):
+    """Memorystore Redis (read-only): verifikasi SEMUA instance di project/region memakai
+    maintenance window yang sama (day UTC + hour). Untuk menjaga jadwal maintenance
+    terkontrol (notifikasi Google fleet-wide tidak bisa ditunda). Return:
+    instance_count, all_match (bool), windows (dict name->DAY-HOUR)."""
+    proj, region = args["project"], args.get("region", "asia-southeast1")
+    exp_day, exp_hour = args["expected_day"], int(args["expected_hour"])
+    lst = api_get(f"https://redis.googleapis.com/v1/projects/{proj}/locations/{region}/instances")
+    if "error" in lst:
+        raise CheckError(f"redis list: {str(lst['error'].get('message', lst['error']))[:150]}")
+    windows, all_match = {}, True
+    for inst in lst.get("instances") or []:
+        name = inst.get("name", "").split("/")[-1]
+        mw = (inst.get("maintenancePolicy") or {}).get("weeklyMaintenanceWindow") or []
+        if mw:
+            day = mw[0].get("day", "NONE")
+            hr = (mw[0].get("startTime", {}) or {}).get("hours")
+        else:
+            day, hr = "NONE", None
+        windows[name] = f"{day}-{hr}"
+        if day != exp_day or hr != exp_hour:
+            all_match = False
+    return {"instance_count": len(windows), "all_match": all_match, "windows": windows}
+
+
 def chk_gcp_ip_allowlist_refs(args):
     """Semua tempat sebuah IP publik di-allowlist (read-only) di project GCP: authorized network
     Cloud SQL, sourceRanges firewall VPC, dan rule Cloud Armor global (srcIpRanges + ekspresi CEL).
@@ -911,6 +936,7 @@ CHECKS = {
     "gcp_vm_os_health": chk_gcp_vm_os_health,
     "gcp_nat_egress_ips": chk_gcp_nat_egress_ips,
     "gcp_monitoring_metric_max": chk_gcp_monitoring_metric_max,
+    "gcp_redis_maintenance_window": chk_gcp_redis_maintenance_window,
 }
 
 

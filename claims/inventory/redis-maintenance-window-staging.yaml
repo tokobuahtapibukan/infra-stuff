@@ -1,0 +1,23 @@
+id: redis-maintenance-window-staging
+service: all
+env: staging
+claim: "Kedua instance Memorystore Redis di tokobuah-staging-499001 (staging-redis, game-redis) memakai weekly maintenance window FRIDAY 19:00 UTC (= Sabtu 02:00-03:00 WIB), disamakan dengan production."
+belief_source: "Live 2026-12-04: staging-redis diset baru, game-redis dipindah dari window lama (SATURDAY 21:00 UTC, dibuat 2026-06-24) ke jadwal yang sama agar satu ritme."
+check:
+  tool: gcp_redis_maintenance_window
+  args:
+    project: tokobuah-staging-499001
+    region: asia-southeast1
+    expected_day: FRIDAY
+    expected_hour: 19
+expect:
+  instance_count_min: 2
+  all_match: true
+severity: info
+recheck: 24h
+retry: 2
+flip_note: "Instance staging baru wajib ikut window ini. all_match=false = ada instance tanpa window / window beda."
+note: "staging-redis sudah RDB 1h sejak sebelum 4 Des; game-redis persistence DISABLED (cache)."
+created: 2026-12-04
+last_verified: null
+status: active
