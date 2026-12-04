@@ -67,8 +67,9 @@ set `--maintenance-window-day/hour` otomatis menjadikan policy weekly.
 
 ## 5. Backup & restore whitelist
 
-- Backup manual terakhir: `backups/redis-whitelist-prod-20261126.json`
-  (format: `{source, exported_at, keys: {<key>: {type: set, ttl: -1, members: [...]}}}`).
+- Backup manual terakhir: `backups/redis-whitelist-prod-20261204.json`
+  (15 key, 168 member; format: `{source, exported_at, keys: {<key>: {type: set, ttl: -1, members: [...]}}}`).
+  Riwayat: 2026-11-26 (14 key — sebelum tenant kinsa1001).
 - **Refresh backup sebelum window pertama (12 Des)** — export ulang, simpan dengan tanggal baru.
 - Restore (jalankan dari pod yang bisa reach `10.60.130.219:6379`):
   ```bash
