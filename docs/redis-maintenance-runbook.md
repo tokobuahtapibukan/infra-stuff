@@ -12,6 +12,12 @@
 
 ## 2. Konfigurasi terkini (diset 4 Des 2026)
 
+> **UPDATE 5 Des 2026**: maintenance wajib Google sudah DILEWATI via self-service —
+> semua 9 instance di-apply manual ke versi `20261124_00_00` (READY terverifikasi,
+> whitelist terisi pasca-restart: companies 15, shadow 6, per-company set utuh =
+> bukti RDB recovery bekerja). Window Sabtu 02:00 WIB tetap aktif untuk maintenance
+> Google berikutnya. Backup fresh: `backups/redis-whitelist-prod-20261205.json`.
+
 **Semua instance** (prod ×7 + staging ×2) memakai window:
 
 | | Nilai |
