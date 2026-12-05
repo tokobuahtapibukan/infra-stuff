@@ -601,6 +601,29 @@ def chk_gcp_scheduler_jobs_prefix_count(args):
     }
 
 
+def chk_gcp_cloudbuild_triggers_count(args):
+    """Hitung Cloud Build trigger di 1 project (+ berapa yang ENABLED, dan kecocokan repo/filename)."""
+    url = (f"https://cloudbuild.googleapis.com/v1/projects/{args['project']}/locations/"
+           f"{args.get('location', 'global')}/triggers?pageSize=500")
+    d = api_get(url)
+    if "error" in d:
+        raise CheckError(f"Cloud Build API error: {str(d['error'])[:150]}")
+    trig = d.get("triggers", [])
+    matched = [t for t in trig
+               if t.get("name", "").startswith(args.get("name_prefix", ""))]
+    if args.get("repo"):
+        matched = [t for t in matched
+                   if (t.get("github") or {}).get("name") == args["repo"]
+                   and (t.get("github") or {}).get("owner") == args.get("owner", (t.get("github") or {}).get("owner"))]
+    if args.get("filename"):
+        matched = [t for t in matched if t.get("filename") == args["filename"]]
+    return {
+        "count": len(matched),
+        "enabled_count": sum(1 for t in matched if not t.get("disabled")),
+        "names": sorted(t["name"] for t in matched),
+    }
+
+
 def chk_k8s_namespace_labels(args):
     """Pastikan namespace membawa label tertentu (mis. label atribusi billing)."""
     ctx = args.get("context")
@@ -929,6 +952,7 @@ CHECKS = {
     "compare_lb_inventory_vs_hub_scan_targets": chk_lb_log_coverage,
     "gcp_gke_nodepool_autoscaling": chk_gcp_gke_nodepool_autoscaling,
     "gcp_scheduler_jobs_prefix_count": chk_gcp_scheduler_jobs_prefix_count,
+    "gcp_cloudbuild_triggers_count": chk_gcp_cloudbuild_triggers_count,
     "k8s_namespace_labels": chk_k8s_namespace_labels,
     "gcp_instance_shape": chk_gcp_instance_shape,
     "cloudarmor_cloudflare_coverage": chk_cloudarmor_cloudflare_coverage,

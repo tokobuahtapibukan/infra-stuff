@@ -1,0 +1,22 @@
+id: tripay-fe-cicd-triggers
+service: tripay-fe
+env: both
+claim: "Repo tokobuahorganization/tripay-fe punya CI/CD Cloud Build: trigger fe-tripay-fe-staging (push branch main -> cloudbuild.staging.yaml, deploy service tripay-fe staging) dan fe-tripay-fe-tag-production (tag ^vX.Y.Z$ -> cloudbuild-tag.yaml, build & push image ke AR tokobuah-production TANPA deploy). Keduanya ENABLED, hidup di project tokobuah-staging-499001."
+belief_source: "Dibuat & diverifikasi live 2026-12-06 (sesi tripay-fe): trigger dibuat via trigger-config JSON, build 98445ffd SUCCESS, deploy revision tripay-fe-00007-rrf dengan diff env ADDED/REMOVED/CHANGED kosong (zero drift vs live), staging serve 200 di poweronepay.stagingtokobuah.xyz."
+note: "Jika trigger dihapus/disabled CI mati dan deploy kembali manual (DEPLOY.md/DEPLOY.prod.md). Promote production TETAP manual per DEPLOY.prod.md - tag hanya menghasilkan image AR, bukan deploy. SA pipeline: sa-tripay-fe-cloudbuild (staging) & sa-tripay-fe-release (prod image) di tokobuah-staging-499001."
+check:
+  tool: gcp_cloudbuild_triggers_count
+  args:
+    project: tokobuah-staging-499001
+    name_prefix: fe-tripay-fe-
+    repo: tripay-fe
+    owner: tokobuahorganization
+expect:
+  count: 2
+  enabled_count: 2
+severity: info
+recheck: 7d
+retry: 2
+created: 2026-12-06
+last_verified: null
+status: active
