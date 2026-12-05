@@ -1,0 +1,18 @@
+id: billing-label-cost-center-coverage
+service: meta
+env: both
+claim: "Belum ada SATU PUN baris billing (mulai invoice 2026-11) yang membawa label cost-center=payment-gateway atau cost-center=fruit4d — biaya Cloud Run fe-3pay-*/tripay-fe/fruit-lottery, VM prod-fruit4d-ingress, Cloud SQL prod-fruit4d-mysql(+replica), dan LB domainnya masih nyampur di bucket bersama. Mapping lengkap: docs/billing-label-mapping.md"
+belief_source: "Verifikasi live 2026-12-05 via BigQuery billing export (tokobuah-staging-499001.billing_export, tabel gcp_billing_export_v1_0159BB_6C4C6D_7AA974) + konfirmasi owner (user) di sesi yang sama"
+check:
+  tool: bq_query_count
+  args:
+    sql: "SELECT COUNT(*) AS count FROM `tokobuah-staging-499001.billing_export.gcp_billing_export_v1_0159BB_6C4C6D_7AA974`, UNNEST(labels) l WHERE invoice.month >= '202611' AND l.key = 'cost-center' AND l.value IN ('payment-gateway','fruit4d')"
+expect:
+  count: 0
+severity: info
+recheck: 7d
+flip_note: "Setelah label cost-center=payment-gateway / cost-center=fruit4d dipasang di resource terkait (lihat docs/billing-label-mapping.md) dan muncul di billing export: flip expect menjadi count_min: 1, lalu naikkan severity ke info-verifikasi"
+credentials: ""
+note: "Label billing butuh waktu hingga 24-48 jam untuk muncul di export setelah dipasang. Kartu ini mencegah laporan cost per service bulan berikutnya salah lagi. Sesuai AGENTS.md §5, kartu hanya berisi count/existence."
+created: "2026-12-05"
+status: active
