@@ -1,0 +1,25 @@
+id: tripay-prod-replica-alert-gmp
+service: tripay
+env: production
+claim: "Replica availability tripay prod dipantau via GMP (Managed Prometheus) metric prometheus.googleapis.com/kube_deployment_status_replicas_available/gauge — 4 series aktif untuk be/open/callback/cron di prod-core-cluster ns/tripay — dengan alert policy 'tripay prod: replica availability (deployment < desired)' (4 kondisi: be/open/callback < 2 selama 5m, cron < 1 selama 2m, email admin@tokobuah.xyz). Metric deployment-level kubernetes.io/deployment/* TIDAK tersedia di prod-core-cluster (GKE vended metrics hanya pod/container) — GMP adalah satu-satunya sumber replica metrics di cluster ini."
+belief_source: "Verifikasi live 2026-12-06 (sesi tripay): metricDescriptors 404 untuk kubernetes.io/deployment/available_replicas & kube_deployment non-anthos; kubernetes.io/anthos/* hanya dari cluster lain; GMP kube_deployment_* ada dengan data live (be=2, open=2, callback=2, cron=1). Alert policy dibuat via API dan terkonfirmasi: projects/tokobuah-production/alertPolicies/5765360137860063579, enabled, 4 kondisi, channel email 13939208568445505833."
+note: "Threshold alert di-hardcode ke desired replicas saat ini (2/2/2/1) — kalau jumlah replica deployment diubah, alert HARUS ikut diupdate. Fungsi cek gcp_monitoring_metric_series & gcp_alert_policy_exists BELUM ada di engine (Fase 1) — implementasi: timeSeries.list / alertPolicies.list read-only. Biaya: $0 (GMP metrics gratis)."
+check:
+  tool: gcp_monitoring_metric_series
+  args:
+    project: tokobuah-production
+    metric_type: prometheus.googleapis.com/kube_deployment_status_replicas_available/gauge
+    filters:
+      resource.type: prometheus_target
+      resource.label.cluster: prod-core-cluster
+      resource.label.namespace: tripay
+      lookback_minutes: 15
+expect:
+  series_count_min: 4
+  deployments: [tripay-be, tripay-open, tripay-callback, tripay-cron]
+severity: warn
+recheck: 7d
+retry: 2
+created: 2026-12-06
+last_verified: null
+status: active
