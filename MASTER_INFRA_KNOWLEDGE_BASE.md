@@ -23,7 +23,8 @@
 12. [Agent Safety & Governance Guardrails: Permission & Approval Protocol](#12-agent-safety--governance-guardrails-permission--approval-protocol)
 13. [Technical Operational Caveats & Golden Rules](#13-technical-operational-caveats--golden-rules)
 14. [Security Audit Protocols & Network Exposure Verification](#14-security-audit-protocols--network-exposure-verification)
-15. [Changelog](#changelog)
+15. [Payment Gateway Production (tripay-sc, tripay-fe, 3pay-panel)](#15-payment-gateway-production-tripay-sc-tripay-fe-3pay-panel)
+16. [Changelog](#changelog)
 
 ---
 
@@ -566,10 +567,70 @@ The admin workstation's network transparently intercepts outbound DNS (UDP **and
 
 ---
 
+## 15. PAYMENT GATEWAY PRODUCTION (tripay-sc, tripay-fe, 3pay-panel)
+
+Payment gateway platform (brand "tri-pays"; earlier interim domains `testbuah.store`, `vapay.site`).
+One platform, one database; tenants (buah5758, hambabet, ...) are merchants/partners inside it.
+Verified live 2026-12-07. Source of truth for every resource below: `company-deployment-key/production/`
+(`tripay/`, `payment-gateway/`, `network/`); each folder README records what was applied and how to verify.
+
+### Services
+| Service | Runs on | Public entry | Notes |
+| --- | --- | --- | --- |
+| `tripay-sc` wl-be (panel API) | `prod-core-cluster` ns `tripay`, 2 replicas | `api.tri-pays.com`, `api-dev.tri-pays.com` (sandbox) | panels must send header `hostname: api.tri-pays.com` |
+| `tripay-sc` wl-open (merchant API) | same, 2 replicas | `open.tri-pays.com`, `sandbox-open.tri-pays.com` | merchants send header `hostname: open.tri-pays.com` |
+| `tripay-sc` wl-callback (provider callbacks) | same, 2 replicas | `cb.tri-pays.com` (EXCM: `/v1/trx/excm`, `/v1/wd/excm`) | down = transactions stay PENDING |
+| `tripay-sc` wl-cron | same, **1 replica + Recreate by design** (node-cron, no distributed lock) | none | expiry, stuck trx, settlement, merchant callbacks |
+| `tripay-fe` (vendor backoffice) | Cloud Run `tripay-fe` | `poweronepay.tri-pays.com` (**DNS-only**) -> ALB `8.232.49.38` -> Cloud Armor `tripay-fe-vpn-allowlist` (VPN IPs only) -> IAP | `*.run.app` closed |
+| `3pay-panel` (3 backoffices) | Cloud Run `fe-3pay-merchant/-reseller/-superadmin` | `app.` / `agent.` / `admin.tri-pays.com` (Cloudflare proxied) -> GCLB `34.111.236.193` -> `bes-3pay-*` | `*.run.app` closed |
+| Metabase (read-only BI) | `prod-core-cluster` ns `metabase` | none (port-forward from VPN) | Atlas user `metabase_ro`: live role is `readAnyDatabase@admin` on all clusters, broader than its card says ("read") |
+
+Image: `asia-southeast1-docker.pkg.dev/tokobuah-production/tokobuah/tripay-{be,open,callback,cron}:<tag>@sha256:...`,
+always pinned by digest (tags in repo `tokobuah` are mutable). Manifests are **generated** from staging by
+`production/tripay/k8s/gen_prod_manifests.py`; Autopilot resources written in full so nothing is mutated (no drift).
+Running version 2026-12-07: **v1.2.0**.
+
+### Network
+| Item | Value |
+| --- | --- |
+| Public ingress | GKE Ingress `tripay-ingress`, global IP `tripay-prod-ingress-ip` = `34.120.86.166`, HTTPS only, Cloudflare Origin CA cert in Secret `tripay-origin-tls` (`*.tri-pays.com` + apex, expires 2041-11-27), Cloudflare SSL Full (strict) |
+| Origin lock | Cloud Armor `cf-origin-lock-production` on be/open/callback + `bes-3pay-*` (exact official Cloudflare list; synced by `scripts/cloudarmor_cf_sync.py`). Direct access to the origin IP = 403 (scanners hitting the IP land on the GKE default backend = 404) |
+| Internal path (BFF) | ILB `tripay-be-internal` = `10.20.16.66` -> wl-be, sources ONLY `10.20.48.0/26` (subnet `tripay-fe-egress`) and `10.20.48.64/26` (`3pay-panel-egress`); GKE firewall + NetworkPolicy per app |
+| Egress (vendor whitelist) | Cloud NAT `prod-nat-sg` AUTO = **`34.126.148.104`** (shared by ALL prod workloads) + reserved standby **`34.124.192.178`** (`payment-gateway-nat-ip`, not attached). Give vendors both. Do NOT attach the standby to `prod-nat-sg` except in an emergency (moves all prod egress) |
+| Namespace `tripay` | deny-by-default NetworkPolicy; allowed: same namespace, Google LB ranges (35.191.0.0/16, 130.211.0.0/22) to port 3000, the two BFF subnets to wl-be. Pod Security baseline, ResourceQuota |
+| Staging | `staging-gke-standard` ns `tripay`, `*.iknstaging.com`, egress `34.21.205.254` (AUTO, no standby), ILB `10.10.16.52` |
+
+### Data
+- MongoDB Atlas project `tokobuah-production` (`6b0d7ba3006dab9a7a2ec164`): clusters `prod-tripay` (live, M10 auto-scale to M30, backup + PITR, restore window 7 days) and `prod-tripay-sandbox`. Private only via PSC `10.20.1.2` (ports 1024-1029); IP access list empty.
+- App users `tripay-app` / `tripay-sandbox-app`; dev read user `ro-semangka`; **`tripay-admin` (write) still exists and its password was pasted in Telegram on 2026-12-01: delete it** (backlog item, needs owner approval).
+- Developer access: VPN -> `prod-db-proxy` HAProxy `10.20.16.5:1024-1029` -> PSC (PSC is not reachable across VPC peering) + one hosts-file line on the laptop.
+- Keys: `tripay-key-pg` (Ed25519, panel JWT) and **`tripay-key-pg-enc` (RSA-2048, encrypts provider/merchant credentials and 2FA secrets in MongoDB; losing it = that data is unreadable; owner holds an offline copy)**. Secret Manager is the source of truth; `create-prod-secrets.sh k8s` rebuilds the K8s Secrets.
+- Bucket `tokobuah-production-tripay-storage` (gcsfuse at /app/file, /app/images, /app/docs) via Workload Identity `tripay-ksa` -> `tripay-sa`.
+
+### Monitoring
+- Cloud Monitoring as code: `company-deployment-key/production/tripay/monitoring/` (`python3 apply.py` = drift check, `--apply` to sync): uptime `api/open/cb.tri-pays.com/healthz` from 3 regions; alerts endpoint-down, wl-cron-down, container restarts, LB 5xx, application errors -> `admin@tokobuah.xyz`. Atlas alerts in `production/tripay/atlas/alerts/`.
+- Drift cards (`service:` tripay / tripay-sc / tripay-fe / 3pay-panel): services alive, public live per host, origin lock, ILB sources (live + manifest), egress IPs, no-secret-tracked, infra baseline. Radar backlog: `docs/tripay-prod-radar-backlog.md`.
+- Logs: app logs are pino JSON (`jsonPayload.level`, 50 = error) **plus** stderr text from `console.error` (severity ERROR). Mongoose deprecation warnings also arrive as severity ERROR (noise).
+
+### Known open issues (2026-12-07)
+1. **Commission stats corrupted since 2026-12-01**: `updateCommissionRobust` (wl-callback `callback.service.ts:2984/:3236`, wl-be `admin.service.ts:29934`) uses pipeline updates without `{ updatePipeline: true }` (required by Mongoose 9); the catch pushes a duplicate `countryStat` on ~91% of callbacks. Code fix + data cleanup owned by tripay-sc devs.
+2. **P2 client IP**: `getClientIp` still trusts `cf-connecting-ip` from any caller; `TRUSTED_BFF_CIDRS` is not read yet. Safe on the Cloudflare path; the ILB path relies on the source restriction above. Also `req.ip` = LB IP `34.120.86.166` for every request (LB VIP missing from `TRUSTED_PROXY_CIDRS`).
+3. Passkey 2FA bound to `app.<domain>` (rpID); change to the registrable domain before production users register passkeys. Changing the domain later breaks passkeys and merchant/provider URLs (`docs/tripay-domain-change-runbook.md`).
+4. FPR callback has no authentication (lock `cb.` to provider IPs once EXCM/FPR send their callback source IPs; the app logs cannot show them because of issue 2).
+
+### Rules for agents
+- Production changes follow §12 (explain, exact commands, blast radius, rollback, explicit approval).
+- `prod-nat-sg` is AUTO and shared: never switch it to manual casually (the auto IP cannot be kept).
+- Payment-service DNS on Cloudflare: `open`/`api`/`cb`/`app`/`agent`/`admin` must stay **proxied** (origin lock); `poweronepay` must stay **DNS-only** (Cloud Armor allowlist sees the client IP).
+- Read DNS from the operator's workstation through DoH only (§14 DNS caveat).
+
+---
+
 ## CHANGELOG
 
 | Version | Date | Changes |
 | :--- | :--- | :--- |
+| 2.7.0 | 2026-12-07 | Added §15 Payment Gateway Production (tripay-sc, tripay-fe, 3pay-panel): services and hosts on `tri-pays.com`, ingress/origin lock, ILB sources, egress IPs (active + standby), Atlas/PSC/keys/bucket, monitoring-as-code, known open issues (commission bug, P2 client IP, passkey rpID, FPR callback auth), agent rules. |
 | 2.6.0 | 2026-11-21 | Added `DOMAIN_ENGINE_RUNBOOK.md` (Domain Engine topology staging/prod, domain types incl. AMP SUBDOMAIN and usersite SUBDOMAIN, redirect model with exclusions/loop check/rule-id drift adoption, usersite origin host-agnostic, release procedures, incidents: PUT entrypoint, DNS delete lag, zsh retag) and handoff prompts in `docs/handoffs/2026-11-subdomain-redirect/`. Updated §9 repositories (`domain-management`), AMP runbook §2.5/§4.4/§6/§7 to the revised contract. New claim cards `domain-engine-owner-runbook`, `domain-engine-no-entrypoint-put`. |
 | 2.5.0 | 2026-11-21 | Added `AMP_PAGE_SERVICE_AND_TENANT_REGISTRY_RUNBOOK.md` (AMP service, tenant-registry, tenant internal LB labels/pins, AMP domain modes D50, incidents) and handoff prompts in `docs/handoffs/2026-11-amp-subdomain/`. Updated §3 AMP ingress IPs (production AMP origin not locked), §9 repositories (`AMP`, `tenant-registry-go`, `summon-tenant` step 3), Caveat 4 (context can switch silently; VPN egress; diff exit codes). New claim cards for AMP/tenant-registry. |
 | 2.4.0 | 2026-11-17 | **Change applied (user-approved, C4)**: deletion protection on `proxy-stg-jkt` & `proxy-stg-sg`; daily snapshot schedules `proxy-stg-jkt-daily` / `proxy-stg-sg-daily` (7-day retention) attached to their boot disks; TCP:80 uptime checks for both proxies. No restart/downtime. Added email notification channel (admin) and two uptime alert policies (>1 region failing for 2 min). |
