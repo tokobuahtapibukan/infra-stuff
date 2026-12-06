@@ -873,6 +873,32 @@ def chk_gcp_redis_maintenance_window(args):
     return {"instance_count": len(windows), "all_match": all_match, "windows": windows}
 
 
+def chk_gcp_sql_maintenance_window(args):
+    """Cloud SQL (read-only): verifikasi SEMUA instance primary RUNNABLE di project memakai
+    maintenance window yang sama (day 1-7 Mon-Sun UTC + hour 0-23 UTC). Read replica
+    otomatis ikut primary dan instance STOPPED/hibernasi dilewati. Return:
+    instance_count, all_match (bool), mismatched (dict name->day-hour)."""
+    proj = args["project"]
+    exp_day, exp_hour = int(args["expected_day"]), int(args["expected_hour"])
+    lst = api_get(f"https://sqladmin.googleapis.com/v1/projects/{proj}/instances")
+    if "error" in lst:
+        raise CheckError(f"sql list: {str(lst['error'].get('message', lst['error']))[:150]}")
+    checked, mismatched = 0, {}
+    for inst in lst.get("items") or []:
+        if inst.get("instanceType") == "READ_REPLICA_INSTANCE":
+            continue
+        settings = inst.get("settings") or {}
+        if inst.get("state") != "RUNNABLE" or settings.get("activationPolicy") == "NEVER":
+            continue
+        checked += 1
+        name = inst.get("name", "")
+        mw = settings.get("maintenanceWindow") or {}
+        day, hr = mw.get("day"), mw.get("hour")
+        if day != exp_day or hr != exp_hour:
+            mismatched[name] = f"{day}-{hr}"
+    return {"instance_count": checked, "all_match": not mismatched, "mismatched": mismatched}
+
+
 def chk_gcp_ip_allowlist_refs(args):
     """Semua tempat sebuah IP publik di-allowlist (read-only) di project GCP: authorized network
     Cloud SQL, sourceRanges firewall VPC, dan rule Cloud Armor global (srcIpRanges + ekspresi CEL).
@@ -961,6 +987,7 @@ CHECKS = {
     "gcp_nat_egress_ips": chk_gcp_nat_egress_ips,
     "gcp_monitoring_metric_max": chk_gcp_monitoring_metric_max,
     "gcp_redis_maintenance_window": chk_gcp_redis_maintenance_window,
+    "gcp_sql_maintenance_window": chk_gcp_sql_maintenance_window,
 }
 
 

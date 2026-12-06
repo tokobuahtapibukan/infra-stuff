@@ -1,0 +1,22 @@
+id: sql-maintenance-window-prod
+service: all
+env: production
+claim: "Semua 23 instance Cloud SQL primary yang RUNNABLE di tokobuah-production memakai weekly maintenance window SUN 21:00 UTC (= Senin 04:00 WIB, day=7 hour=21) — kendali waktu mandatory maintenance Google (mulai 11 Des 2026) ada di kita, bukan dijadwalkan Google di jam sibuk."
+belief_source: "Live 2026-12-06 (izin user): set window via gcloud sql instances patch ×23 + verifikasi list; latar = banner Cloud SQL Console 'Prepare Cloud SQL for mandatory maintenance' (mulai 11 Des 2026, deadline update window 10 Des 23:59 PST, deny maintenance tidak dihormati). Default tenant baru juga diset di summon-tenant/modules/step1_cloud_sql.py."
+check:
+  tool: gcp_sql_maintenance_window
+  args:
+    project: tokobuah-production
+    expected_day: 7
+    expected_hour: 21
+expect:
+  instance_count_min: 23
+  all_match: true
+severity: warn
+recheck: 24h
+retry: 2
+flip_note: "Kalau ada instance Cloud SQL primary baru tanpa window (atau production-pengenwd-a diaktifkan kembali tanpa window), all_match=false -> patch --maintenance-window-day=SUN --maintenance-window-hour=21."
+note: "Read replica (prod-fruit4d-mysql-replica-1) otomatis mengikuti window primary-nya (prod-fruit4d-mysql) dan tidak bisa diset sendiri. production-pengenwd-a berstatus STOPPED (hibernasi) sehingga dilewati oleh cek. Semua instance bertipe ZONAL (restart singkat saat maintenance berlangsung)."
+created: 2026-12-06
+last_verified: null
+status: active

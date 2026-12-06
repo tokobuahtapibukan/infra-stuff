@@ -1,0 +1,22 @@
+id: sql-maintenance-window-staging
+service: all
+env: staging
+claim: "Ketiga instance Cloud SQL di tokobuah-staging-499001 (staging-auth-postgresql, staging-postgresql, game-engine-staging) memakai weekly maintenance window SUN 21:00 UTC (= Senin 04:00 WIB, day=7 hour=21), disamakan dengan production."
+belief_source: "Live 2026-12-06 (izin user): uji patch di staging-auth-postgresql terlebih dahulu (0 restart, 1.4s), lalu diterapkan ke staging-postgresql dan game-engine-staging."
+check:
+  tool: gcp_sql_maintenance_window
+  args:
+    project: tokobuah-staging-499001
+    expected_day: 7
+    expected_hour: 21
+expect:
+  instance_count_min: 3
+  all_match: true
+severity: info
+recheck: 24h
+retry: 2
+flip_note: "Instance Cloud SQL staging baru wajib memakai window ini. all_match=false = ada instance tanpa window atau window berbeda."
+note: "Semua instance staging bertipe ZONAL."
+created: 2026-12-06
+last_verified: null
+status: active
