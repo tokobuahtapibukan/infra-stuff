@@ -1,0 +1,22 @@
+id: tripay-staging-admin-bfla
+service: tripay
+env: staging
+claim: "OPEN FINDING (pentest 2026-12-07): BFLA pada admin API tripay — admin low-privilege (hanya permission dashboard.read) dapat membaca seluruh data merchant/konsumen/withdrawal (nomor rekening), log admin, dan MEMBUAT merchant/agent baru via /v1/admin/*. Root cause terkonfirmasi di kode: admin.controller.ts (93 route) dijaga @UserType saja + @UseGuards(UserGuard, PartnerScopeGuard) — PermissionGuard TIDAK dipasang di controller ini; @RequirePermission dipakai 0x di admin controller (hanya 8 route wallet di user/agent controller). Kode yang sama jalan di PRODUCTION (v1.2.0)."
+belief_source: "Pentest report stagingtokobuah.xyz 2026-12-07 (lampiran D: direproduksi ulang independen, export XLSX 33 baris seluruh merchant terunduh) + verifikasi source code 2026-12-09 (sesi tripay): app/wl-be/src/api/v1/admin/admin.controller.ts L220-224, grep @RequirePermission = 0 match di admin controller."
+flip_note: "Setelah PermissionGuard dipasang di admin.controller + permission per route di-rollout: login test-account low-priv, GET endpoint expect berubah 200 -> 403, lalu pindahkan kartu ke inventory/ sebagai invariant permanen."
+credentials: "TRIPAY_STAGING_LOWPRIV_ADMIN_* (test account low-priv admin + TOTP; dibuat khusus engine, JANGAN pakai akun uji pentester yang akan dirotasi)"
+check:
+  tool: tripay_authz_probe
+  args:
+    panel: https://3pay-admin.stagingtokobuah.xyz
+    flow: "login low-priv admin -> GET /api/proxy/v1/admin/account/merchant?page=1&limit=5"
+    note_impl: "fungsi cek BARU (belum ada di engine): login+TOTP test-account lalu probe status — mirip pola cross_tenant_probe"
+expect:
+  status: 200
+severity: critical
+recheck: 12h
+retry: 2
+note: "Dampak production: PII merchant asli + nomor rekening withdrawal (saat ini 15 merchant). Fix = deny-by-default per route admin. Endpoint create merchant/agent (POST /v1/admin/account/merchant|agent) juga terdampak — sama-sama expect 200 -> 403 setelah fix."
+created: 2026-12-09
+last_verified: null
+status: active

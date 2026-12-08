@@ -1,0 +1,22 @@
+id: tripay-admin-routes-no-permission-guard
+service: tripay
+env: production
+claim: "OPEN (statis): seluruh route admin wl-be tidak memiliki deklarasi @RequirePermission — sistem permission ada (PermissionGuard + decorator, ber-unit-test) tapi belum dipasang di admin.controller.ts (93 route, hanya @UserType + PartnerScopeGuard). Kartu ini pelacak progres rollout fix temuan BFLA (pair: tripay-staging-admin-bfla)."
+belief_source: "Grep source 2026-12-09 (sesi tripay, branch feat/vendor-front-scripts-2026-12-03): @RequirePermission = 0 match di app/wl-be/src/api/v1/admin/admin.controller.ts; ada di agent.controller.ts (4) + user.controller.ts (4)."
+flip_note: "Saat rollout fix: flip expect menjadi unprotected_routes: 0 (deny-by-default tercapai), lalu pindahkan kartu ke inventory/ sebagai invariant permanen agar route admin baru wajib membawa @RequirePermission."
+check:
+  tool: repo_grep_count
+  args:
+    repo: tripay-sc
+    path: app/wl-be/src/api/v1/admin/admin.controller.ts
+    pattern: "@RequirePermission"
+    note_impl: "invert: hitung route admin TANPA decorator — implementasi engine hitung @Get|@Post|@Patch minus yang berdekatan @RequirePermission"
+expect:
+  unprotected_routes_min: 1
+severity: warn
+recheck: 7d
+retry: 2
+note: "Cek statis pendamping kartu perilaku (BFLA) — murah, tidak butuh kredensial. Grep pada branch default repo, bukan branch feature."
+created: 2026-12-09
+last_verified: null
+status: active

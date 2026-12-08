@@ -1,0 +1,22 @@
+id: tripay-staging-callback-ssrf
+service: tripay
+env: staging
+claim: "OPEN FINDING (pentest 2026-12-07): Blind SSRF via konfigurasi callback merchant — PATCH /v1/user/integration/config menerima URL apa pun tanpa validasi (terbukti menerima http://169.254.169.254/, http://127.0.0.1:8080/, 10.255.255.1, bahkan skema file:// dan gopher://), lalu dispatcher callback (wl-cron/schedule/job/callback.ts L242/L274 + requestApi/node-fetch) benar-benar POST ke URL itu. Timing oracle membuktikan metadata server GCP reachable (0.13s vs 15s timeout). Kode yang sama jalan di PRODUCTION."
+belief_source: "Pentest report stagingtokobuah.xyz 2026-12-07 (sesi kedua: POST nyata dari backend GCP ke listener penguji via trigger resend callback milik merchant sendiri) + verifikasi source code 2026-12-09 (sesi tripay): integration-update.dto.ts L20-27 callback URL hanya @IsString() tanpa @IsUrl/scheme check; tidak ada blokir RFC1918/loopback/metadata di seluruh codebase."
+flip_note: "Setelah validasi URL fix (https-only + blokir privat/loopback/link-local/metadata, termasuk pada redirect): probe expect berubah 200 -> 400/422, lalu pindahkan kartu ke inventory/ sebagai invariant permanen."
+credentials: "TRIPAY_STAGING_SSRF_TEST_MERCHANT_* (merchant uji khusus engine; JANGAN pakai merchant pentester yang akan dinetralkan)"
+check:
+  tool: tripay_authz_probe
+  args:
+    panel: https://3pay-merchant.stagingtokobuah.xyz
+    flow: "login merchant uji -> PATCH /api/proxy/v1/user/integration/config dengan acceptCallback=http://169.254.169.254/ -> baca status"
+    note_impl: "fungsi cek BARU (belum ada di engine). AMAN: hanya menyimpan config (dispatcher TIDAK dipicu), tidak ada request SSRF aktual saat probe; config test merchant boleh dibiarkan/ksesuaikan inert setelahnya"
+expect:
+  status: 200
+severity: critical
+recheck: 12h
+retry: 2
+note: "Mitigasi infra parsial sudah ada untuk PANEL Cloud Run (kartu 3pay-panel-run-sa-no-roles: SA tanpa role) tapi TIDAK mencakup workload wl-be GKE. Rekomendasi fix berlapis: validasi URL di aplikasi + egress policy/blok metadata dari workload. Eksploitasi penuh (baca token metadata) belum terbukti karena header Metadata-Flavor tidak bisa dikontrol dari URL — tetap dianggap High."
+created: 2026-12-09
+last_verified: null
+status: active
