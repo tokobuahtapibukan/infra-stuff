@@ -1,0 +1,18 @@
+id: 3pay-admin-iframe-blocked-prod
+service: 3pay-panel
+env: production
+claim: "Widget QRIS publik /iframe/** TIDAK bisa diakses di host superadmin admin.tri-pays.com — diblokir Cloudflare WAF (403); widget hanya dilayani di app.tri-pays.com"
+belief_source: "Dibuat & diverifikasi 2026-12-09 (izin user): Cloudflare zona tri-pays.com (plan Free), ruleset http_request_firewall_custom 641fdb45…, rule 4b06ef84… action=block, expression (http.host eq \"admin.tri-pays.com\" and starts_with(http.request.uri.path, \"/iframe\")). Probe: admin/iframe/olg/iframe-1 → 403 (Cloudflare block), %69frame → 403, admin/ → 200, app/iframe/olg/iframe-1 → 200."
+note: "Alasan: superadmin-v1.1.0 ikut membawa halaman publik embeddable /iframe/** (frame-ancestors https:, tanpa X-Frame-Options) di origin superadmin; tidak dipakai (template olg-2 → app.tri-pays.com, log 3 hari hanya probe). Mitigasi sementara sampai developer menghapus /iframe dari branch dev-superadmin. Drift (200) = rule WAF hilang/nonaktif → widget publik kembali di origin superadmin. Rollback = nonaktifkan rule di Cloudflare (izin §1)."
+check:
+  tool: http_probe_status
+  args:
+    url: "https://admin.tri-pays.com/iframe/olg/iframe-1"
+expect:
+  status: 403
+severity: critical
+recheck: 12h
+retry: 2
+created: 2026-12-09
+last_verified: null
+status: active
