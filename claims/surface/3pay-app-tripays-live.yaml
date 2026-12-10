@@ -3,7 +3,7 @@ service: 3pay-panel
 env: production
 claim: "Panel 3Pay merchant di https://app.tri-pays.com (Cloudflare proxied → GCLB 34.111.236.193 → Cloud Run fe-3pay-merchant) — 200; host rebrand, paralel dengan app.vapay.site (Tahap 1 pre-stage)"
 belief_source: "Live 2026-12-01; cutover 2026-12-02; promosi v1.0.6 pada 2026-12-03 (izin user): release 3pay-panel-merchant:1.0.6 dipin digest (revisi fe-3pay-merchant-00007-n9j), env BE_API_HOSTNAME=api.tri-pays.com, PGA_HOSTNAME=app.tri-pays.com, CLIENT_IP_SOURCE=cloudflare; probe 200 via CF (label v1.0.6), CSP+HSTS ada, login palsu → invalid_credentials dari wl-be prod via ILB 10.20.16.66; run.app → 404; IP LB langsung → 403. Promosi v1.1.3 pada 2026-12-09 (izin user): image dipin digest sha256:9989155a83e7f90f (revisi fe-3pay-merchant-00013-ft9 serve 100%); verifikasi live: probe / → 200 via CF, env 5 key utuh (REMOVED kosong), CSP /iframe/olg/iframe-1 → frame-ancestors https: + connect-src open.tri-pays.com, TANPA style-src-attr 'unsafe-inline' (fix CSP style-attr dev masih uncommitted di mesin dev, belum masuk v1.1.3); isi v1.1.3 = fetch pending by orderId (fix QRIS-hilang CINA365) + cleanup frame-ancestors http://127.0.0.1."
-note: "Cutover 2026-12-02 selesai (K-4/K-5): kartu ini kini kanonik (menggantikan 3pay-app-vapay-live). Rollback target terakhir: fe-3pay-merchant-00012-7xd (v1.1.2)."
+note: "Cutover 2026-12-02 selesai (K-4/K-5): kartu ini kini kanonik (menggantikan 3pay-app-vapay-live). Rollback target terakhir: fe-3pay-merchant-00012-7xd (v1.1.2). Re-verifikasi 2026-12-10 (sesi DevOps): probe /login → 200 via CF, run.app → 404, /iframe/olg/iframe-1 → 200, CSP admin tetap 'none'+DENY; widget versi v1.1.3 = QR + countdown + status saja (tombol Batal Deposit / Simpan Gambar / note / tips dihapus di v1.1.2, setuju owner)."
 check:
   tool: http_probe_status
   args:
@@ -14,5 +14,5 @@ severity: warn
 recheck: 12h
 retry: 2
 created: 2026-12-01
-last_verified: 2026-12-09
+last_verified: 2026-12-10
 status: active
