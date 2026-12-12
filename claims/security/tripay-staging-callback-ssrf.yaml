@@ -16,7 +16,7 @@ expect:
 severity: critical
 recheck: 12h
 retry: 2
-note: "Mitigasi infra parsial sudah ada untuk PANEL Cloud Run (kartu 3pay-panel-run-sa-no-roles: SA tanpa role) tapi TIDAK mencakup workload wl-be GKE. Rekomendasi fix berlapis: validasi URL di aplikasi + egress policy/blok metadata dari workload. Eksploitasi penuh (baca token metadata) belum terbukti karena header Metadata-Flavor tidak bisa dikontrol dari URL — tetap dianggap High."
+note: "Mitigasi infra parsial sudah ada untuk PANEL Cloud Run (kartu 3pay-panel-run-sa-no-roles: SA tanpa role) tapi TIDAK mencakup workload wl-be GKE. Rekomendasi fix berlapis: validasi URL di aplikasi + egress policy/blok metadata dari workload. Eksploitasi penuh (baca token metadata) belum terbukti karena header Metadata-Flavor tidak bisa dikontrol dari URL — tetap dianggap High. Audit live 2026-12-12 (tokobuah-production MongoDB merchantconfigs=21 & merchantconfigsandboxes=21): 100% URL callback existing adalah https:// ke IP publik Cloudflare (pg.tokobuahapi.store & backend-pg.stagingtokobuah.xyz), 0 URL HTTP/IP privat/DNS error → fix B1 (commit 66b91f3 di branch dev) aman langsung mode enforce saat naik production v1.3.1."
 created: 2026-12-09
 last_verified: null
 status: active

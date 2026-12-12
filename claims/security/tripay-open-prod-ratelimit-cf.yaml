@@ -1,0 +1,22 @@
+id: tripay-open-prod-ratelimit-cf
+service: tripay-sc
+env: production
+claim: "Open API production open.tri-pays.com (/v1/*) dilindungi Cloudflare WAF Rate Limiting rule rl-open-v1-60rpm-per-ip (10 req / 10 detik per IP, block 10 detik) di zona tri-pays.com (Plan Free)"
+belief_source: "Verifikasi live Cloudflare API 2026-12-12 (zona tri-pays.com id dc553ca1c46f60ad8ffbb37cb582d285, plan Free): ruleset http_ratelimit 4ff5c1ce29134356acf1757d8378c278, rule 21e0bc0c032f4172a85b44523f94ce60 (rl-open-v1-60rpm-per-ip) enabled=true, expression=(http.host eq \"open.tri-pays.com\" and starts_with(http.request.uri.path, \"/v1/\")), characteristics=[cf.colo.id, ip.src], period=10, requests_per_period=10, mitigation_timeout=10, action=block."
+check:
+  tool: cloudflare_ratelimit_rule
+  args:
+    zone: tri-pays.com
+    rule_description: rl-open-v1-60rpm-per-ip
+    note_impl: "fungsi cek baru (belum ada di engine); verifikasi manual via GET /zones/{id}/rulesets/phases/http_ratelimit/entrypoint"
+expect:
+  enabled: true
+  requests_per_period: 10
+  period: 10
+severity: warn
+recheck: 24h
+retry: 2
+note: "Karena zona tri-pays.com Plan Free hanya punya 1 slot rate limiting rule, keputusan user 2026-12-12 mempertahankan rule ini apa adanya (menutup kebutuhan B7 edge rate limit untuk open.tri-pays.com). Baseline trafik 24h 2026-12-12 (2 pod tripay-open prod): 6.367 req /v1/*, peak gabungan semua IP 23 req/10s (94 req/60s). Catatan pra-rilis B5 (X-TIMESTAMP): seluruh 14 merchant aktif di prod memakai backend-pg yang mengirim String(Date.now()) (epoch ms 13 digit), kompatibel 100% dengan PR #119/#120."
+created: 2026-12-12
+last_verified: null
+status: active
