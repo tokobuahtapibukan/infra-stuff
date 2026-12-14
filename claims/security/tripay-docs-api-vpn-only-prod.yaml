@@ -1,0 +1,18 @@
+id: tripay-docs-api-vpn-only-prod
+service: tripay-sc
+env: production
+claim: "Swagger /docs/api pada host api, api-dev, open, dan sandbox-open.tri-pays.com TIDAK bisa diakses publik — diblokir Cloudflare WAF (403) untuk semua IP di luar 3 IP egress VPN resmi (34.2.153.31, 34.1.138.144, 35.219.23.131)"
+belief_source: "Dibuat & diverifikasi live 2026-12-15 (izin user): Cloudflare zona tri-pays.com (id dc553ca1c46f60ad8ffbb37cb582d285, plan Free), ruleset http_request_firewall_custom 641fdb456edc4870977aa5e3aac157d3, rule ke-2 8c51e2307c4f49679fba89f42d21a96f (block-swagger-docs-non-vpn, action=block, enabled=true), expression=(http.host in {\"api.tri-pays.com\" \"api-dev.tri-pays.com\" \"open.tri-pays.com\" \"sandbox-open.tri-pays.com\"} and starts_with(lower(http.request.uri.path), \"/docs\") and not ip.src in {34.2.153.31 34.1.138.144 35.219.23.131}). Probe live: dari VPN 34.2.153.31 -> 302 (lolos); dari non-VPN (NAT pod tripay-open-sandbox) -> 403 untuk /docs/api & /Docs/api pada keempat host; /healthz -> 200; rule ke-1 admin/iframe tetap 403."
+check:
+  tool: http_probe_status
+  args:
+    url: "https://api.tri-pays.com/docs/api"
+expect:
+  status: 403
+severity: critical
+recheck: 12h
+retry: 2
+note: "Alasan: ENABLE_SWAGGER=true di ConfigMap tripay-config production membuka halaman login /docs/api ke publik pada 4 host. Mitigasi edge Cloudflare WAF mencegah AI scanner & brute-force tanpa mengganggu akses tim internal via VPN. Hub drift engine berjalan di IP non-VPN sehingga probe harus selalu 403; jika berubah menjadi 200/302 (DRIFTED) berarti rule WAF nonaktif/hilang atau IP VPN berubah. Rollback = nonaktifkan rule 8c51e2307c4f49679fba89f42d21a96f di Cloudflare (izin §1)."
+created: 2026-12-15
+last_verified: null
+status: active
