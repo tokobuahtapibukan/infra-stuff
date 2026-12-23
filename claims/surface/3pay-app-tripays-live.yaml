@@ -2,8 +2,8 @@ id: 3pay-app-tripays-live
 service: 3pay-panel
 env: production
 claim: "Panel 3Pay merchant di https://app.tri-pays.com (Cloudflare proxied → GCLB 34.111.236.193 → Cloud Run fe-3pay-merchant) — 200; host rebrand, paralel dengan app.vapay.site (Tahap 1 pre-stage)"
-belief_source: "Live 2026-12-01; cutover 2026-12-02; promosi v1.1.3 sebelumnya; promosi v1.2.1 pada 2026-12-21 (izin user): release 3pay-panel-merchant:1.2.1 dipin digest sha256:3a41557c97f7e3c4 (revisi fe-3pay-merchant-00016-nnw serve 100%), env 5 key utuh (REMOVED/ADDED/CHANGED kosong); probe / → 200 via CF (label v1.2.1), /iframe/olg/iframe-1 → 200, run.app → 404, login palsu → invalid_credentials."
-note: "Cutover 2026-12-02 selesai (K-4/K-5): kartu ini kini kanonik (menggantikan 3pay-app-vapay-live). Rollback target terakhir: fe-3pay-merchant-00015-q5h (v1.2.0). Widget QRIS publik di /iframe/olg/iframe-1 = QR + countdown + status."
+belief_source: "Live 2026-12-01; cutover 2026-12-02; promosi v1.1.3–v1.2.2 sebelumnya; promosi v1.2.3 pada 2026-12-23 (izin user): release 3pay-panel-merchant:1.2.3 dipin digest sha256:3d446744d79edcd8 (revisi fe-3pay-merchant-00018-nwj serve 100%), env 5 key utuh (REMOVED/ADDED/CHANGED kosong); probe / → 200 via CF (label v1.2.3), /iframe/olg/iframe-1 → 200, run.app → 404, login palsu → invalid_credentials."
+note: "Cutover 2026-12-02 selesai (K-4/K-5): kartu ini kini kanonik (menggantikan 3pay-app-vapay-live). Rollback target terakhir: fe-3pay-merchant-00017-jd8 (v1.2.2). Widget QRIS publik di /iframe/olg/iframe-1 = QR + countdown + status."
 check:
   tool: http_probe_status
   args:

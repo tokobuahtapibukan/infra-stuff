@@ -2,8 +2,8 @@ id: 3pay-admin-tripays-live
 service: 3pay-panel
 env: production
 claim: "Panel 3Pay superadmin di https://admin.tri-pays.com (Cloudflare proxied → GCLB 34.111.236.193 → Cloud Run fe-3pay-superadmin) — 200; host rebrand, paralel dengan admin.vapay.site (Tahap 1 pre-stage)"
-belief_source: "Live 2026-12-01; cutover 2026-12-02; promosi v1.0.6–v1.2.0 sebelumnya; promosi v1.4.1 pada 2026-12-21 (izin user): release 3pay-panel-superadmin:1.4.1 dipin digest sha256:992d174d158065ae (revisi fe-3pay-superadmin-00014-tnt serve 100%), env 5 key utuh (REMOVED/ADDED/CHANGED kosong); probe / → 200 via CF (label v1.4.1), CSP+HSTS ada, run.app → 404, /iframe/olg/iframe-1 → 403, login palsu → invalid_credentials."
-note: "Cutover 2026-12-02 selesai (K-4/K-5): kartu ini kini kanonik (menggantikan 3pay-admin-vapay-live). Risiko superadmin publik (tanpa allowlist) tetap berlaku di host baru; menu permission sudah fail-closed untuk non-Super. /iframe/** di host admin diblokir via Cloudflare WAF (kartu 3pay-admin-iframe-blocked-prod). Rollback target terakhir: fe-3pay-superadmin-00013-ckz (v1.4.0)."
+belief_source: "Live 2026-12-01; cutover 2026-12-02; promosi v1.0.6–v1.4.2 sebelumnya; promosi v1.4.3 pada 2026-12-23 (izin user): release 3pay-panel-superadmin:1.4.3 dipin digest sha256:45fec04aed7897ae (revisi fe-3pay-superadmin-00016-dpt serve 100%), env 5 key utuh (REMOVED/ADDED/CHANGED kosong); probe / → 200 via CF (label v1.4.3), CSP+HSTS ada, run.app → 404, /iframe/olg/iframe-1 → 403, login palsu → invalid_credentials."
+note: "Cutover 2026-12-02 selesai (K-4/K-5): kartu ini kini kanonik (menggantikan 3pay-admin-vapay-live). Risiko superadmin publik (tanpa allowlist) tetap berlaku di host baru; menu permission sudah fail-closed untuk non-Super. /iframe/** di host admin diblokir via Cloudflare WAF (kartu 3pay-admin-iframe-blocked-prod). Rollback target terakhir: fe-3pay-superadmin-00015-ptn (v1.4.2)."
 check:
   tool: http_probe_status
   args:
